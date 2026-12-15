@@ -73,3 +73,17 @@ it('vincular troca o tag e acompanha as OS; desfazer volta', function () {
     $this->actingAs($this->dev)->post(route('equipments.tag-migration.desfazer'), ['equipment_id' => $eq->id])->assertSessionHasNoErrors();
     expect($eq->fresh()->tag_number)->toBe($linha['tag_antigo'])->and($os->fresh()->tag_number)->toBe($linha['tag_antigo']);
 });
+
+it('o relatório aponta equipamento migrado com tag diferente da planilha nova (só lê)', function () {
+    $manifesto = json_decode(file_get_contents(base_path('src/ArvoreDeEquipamentos/atlantico-sul.json')), true);
+    $linha = collect($manifesto['clean'])->first(fn ($l) => $l['tag_antigo'] && ! ($l['tag_antigo_compartilhado'] ?? false));
+
+    // Migrado na rodada antiga: tag atual é outro que não o da planilha nova
+    $eq = Equipment::create(['vessel_id' => $this->vessels['AS']->id, 'tag_number' => 'AS-TAG-DA-RODADA-ANTIGA', 'tag_antigo' => $linha['tag_antigo'], 'name' => $linha['equipamento']]);
+
+    $this->artisan('equipamentos:tags-divergentes')
+        ->expectsOutputToContain('migrados com tag DIFERENTE da planilha nova: 1')
+        ->assertSuccessful();
+
+    expect($eq->fresh()->tag_number)->toBe('AS-TAG-DA-RODADA-ANTIGA'); // nada foi alterado
+});

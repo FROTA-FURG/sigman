@@ -105,7 +105,7 @@ it('copia as atividades para o BE quando pedido', function () {
 it('não separa duas vezes nem sobre tag já usado', function () {
     ($this->separar)(true);
 
-    expect(fn () => ($this->separar)(true))->toThrow(InvalidArgumentException::class, 'já foi migrado');
+    expect(fn () => ($this->separar)(true))->toThrow(InvalidArgumentException::class, 'já foi separado');
     expect(WorkOrder::count())->toBe(6);
 
     // Tag novo já existente na embarcação
@@ -152,4 +152,47 @@ it('leva para o BE o ponto de coleta de óleo do lado BE e deixa o do BB', funct
     $be = Equipment::where('tag_number', 'CM01-CMA-SPP-MTA-02-CMB')->first();
     expect(DB::table('oil_sampling_points')->where('equipment_id', $be->id)->value('sheet_tag'))->toBe('CMI-SPP-MCPBE')
         ->and(DB::table('oil_sampling_points')->where('equipment_id', $this->combinado->id)->value('sheet_tag'))->toBe('CMI-SPP-MCPBB');
+});
+
+it('refaz como BB e BE o combinado que já tinha sido vinculado a um único tag novo', function () {
+    // Como na VPS: a tela de migração trocou o tag combinado por UM tag novo (da planilha antiga)
+    $this->combinado->update(['tag_antigo' => 'CM01-SPP-MCPBB/BE', 'tag_number' => 'CM01-CMA-SPP-MTP-02-CMB']);
+    WorkOrder::query()->update(['tag_number' => 'CM01-CMA-SPP-MTP-02-CMB']);
+
+    $simulado = ($this->separar)(false);
+    expect($simulado['situacao'])->toContain('já estava vinculado')->and($simulado['os_duplicadas'])->toBe(3);
+    expect($this->combinado->fresh()->tag_number)->toBe('CM01-CMA-SPP-MTP-02-CMB'); // simulação não grava
+
+    ($this->separar)(true);
+    $bb = $this->combinado->fresh();
+    $be = Equipment::where('tag_number', 'CM01-CMA-SPP-MTA-02-CMB')->firstOrFail();
+
+    expect($bb->tag_number)->toBe('CM01-CMA-SPP-MTP-01-CMB')
+        ->and($bb->tag_antigo)->toBe('CM01-SPP-MCPBB/BE')
+        ->and($be->tag_antigo)->toBe('CM01-SPP-MCPBB/BE')
+        ->and($bb->workOrders()->pluck('tag_number')->unique()->all())->toBe(['CM01-CMA-SPP-MTP-01-CMB'])
+        ->and($bb->workOrders()->orderBy('os_number')->pluck('os_number')->all())->toBe(['CM10001BB', 'CM10002BB', 'CM10003BB'])
+        ->and($be->workOrders()->count())->toBe(3);
+
+    // Um segundo comando já não faz nada
+    expect(fn () => ($this->separar)(true))->toThrow(InvalidArgumentException::class, 'já foi separado');
+});
+
+it('aceita que o BB mantenha o tag que já tinha', function () {
+    $this->combinado->update(['tag_antigo' => 'CM01-SPP-MCPBB/BE', 'tag_number' => 'CM01-CMA-SPP-MTP-01-CMB']);
+
+    ($this->separar)(true);
+    expect($this->combinado->fresh()->tag_number)->toBe('CM01-CMA-SPP-MTP-01-CMB')
+        ->and(Equipment::where('tag_number', 'CM01-CMA-SPP-MTA-02-CMB')->exists())->toBeTrue();
+});
+
+it('grava um tag antigo diferente do combinado quando informado', function () {
+    // Como o guincho da AS na VPS: criado já com tag novo (da planilha antiga), sem tag antigo
+    $this->combinado->update(['tag_number' => 'AS-PPA-MOV-GPE-01', 'name' => 'Guincho de pesca BB/BE']);
+
+    $resumo = app(EquipmentSideSplitter::class)->split('AS-PPA-MOV-GPE-01', 'AS-PPA-MOV-GBB-01-HID', 'AS-PPA-MOV-GBE-01-HID', true, tagAntigo: 'AS01-SMC-GBB/BE');
+
+    expect($resumo['bb']['nome'])->toBe('Guincho de pesca BB')
+        ->and($this->combinado->fresh()->tag_antigo)->toBe('AS01-SMC-GBB/BE')
+        ->and(Equipment::where('tag_number', 'AS-PPA-MOV-GBE-01-HID')->value('tag_antigo'))->toBe('AS01-SMC-GBB/BE');
 });

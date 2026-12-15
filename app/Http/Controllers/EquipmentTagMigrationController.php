@@ -23,18 +23,23 @@ use Inertia\Inertia;
 class EquipmentTagMigrationController extends Controller
 {
     /** Embarcação (tag) => arquivo do manifesto em src/ArvoreDeEquipamentos/. */
-    private const MANIFESTS = [
+    public const MANIFESTS = [
         'AS' => 'atlantico-sul.json',
         'CM1' => 'cm1.json',
         'LL' => 'larus.json',
     ];
 
-    private function manifesto(string $vesselTag): array
+    public static function carregarManifesto(string $vesselTag): array
     {
         $caminho = base_path('src/ArvoreDeEquipamentos/' . self::MANIFESTS[$vesselTag]);
         abort_unless(is_file($caminho), 404, 'Manifesto não encontrado: rode src/ArvoreDeEquipamentos/gerar_manifestos.py.');
 
         return json_decode(file_get_contents($caminho), true);
+    }
+
+    private function manifesto(string $vesselTag): array
+    {
+        return self::carregarManifesto($vesselTag);
     }
 
     private function authorize_(): void

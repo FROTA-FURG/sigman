@@ -19,6 +19,13 @@ use InvalidArgumentException;
  *  - cada OS do equipamento é duplicada: a original vira "<nº>BB" (equipamento BB)
  *    e a cópia "<nº>BE" (equipamento BE), mesmo padrão já usado na Larus.
  *
+ * `tagAntigo` (opcional) grava como tag antigo dos dois um valor diferente de $tagCombinado, para o
+ * caso de o combinado ter sido criado já com tag novo e o tag legado ser outro.
+ *
+ * Também serve quando o equipamento combinado já passou pela tela de migração como UM
+ * equipamento só (tag antigo = o combinado, tag atual = um tag novo qualquer): o registro
+ * é retagueado para o BB e o BE nasce.
+ *
  * Uso (php artisan tinker), sempre simulando antes:
  *
  *   $s = app(App\Services\EquipmentSideSplitter::class);
@@ -38,13 +45,21 @@ class EquipmentSideSplitter
         ?string $nomeBB = null,
         ?string $nomeBE = null,
         bool $copiarAtividades = false,
+        ?string $tagAntigo = null,
     ): array {
         $combinados = Equipment::where('tag_number', $tagCombinado)->get();
+        $jaVinculado = false;
         if ($combinados->isEmpty()) {
-            $ja = Equipment::where('tag_antigo', $tagCombinado)->pluck('tag_number');
-            throw new InvalidArgumentException($ja->isNotEmpty()
-                ? "\"{$tagCombinado}\" já foi migrado: hoje é ".$ja->implode(' e ').'. Nada a fazer.'
-                : "Nenhum equipamento com o tag \"{$tagCombinado}\".");
+            // Já passou pela tela de migração como UM equipamento só (tag antigo = o combinado): refaz como BB + BE.
+            $vinculados = Equipment::where('tag_antigo', $tagCombinado)->get();
+            if ($vinculados->count() === 1) {
+                $combinados = $vinculados;
+                $jaVinculado = true;
+            } elseif ($vinculados->count() > 1) {
+                throw new InvalidArgumentException("\"{$tagCombinado}\" já foi separado: hoje são ".$vinculados->pluck('tag_number')->implode(' e ').'. Nada a fazer.');
+            } else {
+                throw new InvalidArgumentException("Nenhum equipamento com o tag \"{$tagCombinado}\" (nem com ele como tag antigo).");
+            }
         }
         if ($combinados->count() > 1) {
             throw new InvalidArgumentException("Mais de um equipamento com o tag \"{$tagCombinado}\": resolva a duplicidade antes.");
@@ -60,7 +75,7 @@ class EquipmentSideSplitter
             throw new InvalidArgumentException('Os tags novos do BB e do BE precisam ser diferentes.');
         }
         foreach ([$tagNovoBB, $tagNovoBE] as $tag) {
-            if (Equipment::where('vessel_id', $bb->vessel_id)->where('tag_number', $tag)->exists()) {
+            if (Equipment::where('vessel_id', $bb->vessel_id)->where('tag_number', $tag)->where('id', '!=', $bb->id)->exists()) {
                 throw new InvalidArgumentException("Já existe um equipamento com o tag \"{$tag}\" nesta embarcação.");
             }
         }
@@ -74,6 +89,9 @@ class EquipmentSideSplitter
         $resumo = [
             'modo' => $aplicar ? 'APLICADO' : 'SIMULAÇÃO (nada foi gravado)',
             'combinado' => $tagCombinado,
+            'situacao' => $jaVinculado
+                ? "já estava vinculado a um único tag novo ({$bb->tag_number}); será refeito como BB e BE"
+                : 'ainda com o tag combinado',
             'bb' => ['tag' => $tagNovoBB, 'nome' => $nomeBB ?? $this->nomeDoLado($bb->name, 'BB')],
             'be' => ['tag' => $tagNovoBE, 'nome' => $nomeBE ?? $this->nomeDoLado($bb->name, 'BE')],
             'os_duplicadas' => $ordens->count(),
@@ -92,8 +110,8 @@ class EquipmentSideSplitter
         try {
             // --- equipamentos ---------------------------------------------------
             $be = $bb->replicate(['tag_number', 'tag_antigo', 'name']);
-            $be->fill(['tag_number' => $tagNovoBE, 'tag_antigo' => $tagCombinado, 'name' => $resumo['be']['nome']])->save();
-            $bb->update(['tag_number' => $tagNovoBB, 'tag_antigo' => $tagCombinado, 'name' => $resumo['bb']['nome']]);
+            $be->fill(['tag_number' => $tagNovoBE, 'tag_antigo' => $tagAntigo ?? $tagCombinado, 'name' => $resumo['be']['nome']])->save();
+            $bb->update(['tag_number' => $tagNovoBB, 'tag_antigo' => $tagAntigo ?? $tagCombinado, 'name' => $resumo['bb']['nome']]);
 
             // O ponto de coleta de óleo do lado BE (tag da planilha de óleo terminando em BE) é do BE.
             $resumo['pontos_de_coleta_movidos_para_o_be'] = DB::table('oil_sampling_points')
