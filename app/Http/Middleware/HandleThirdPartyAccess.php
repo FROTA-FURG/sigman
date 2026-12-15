@@ -21,6 +21,11 @@ class HandleThirdPartyAccess
         'work-orders.index',
         'work-orders.show',
         'work-order-activities.store',
+        // Imagens: o controller confere se a OS é da empresa dele.
+        'work-orders.images.store',
+        'work-orders.images.file',
+        'work-orders.images.update',
+        'work-orders.images.destroy',
         'notifications.read',
         'notifications.read-all',
         'notifications.destroy',

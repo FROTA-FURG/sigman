@@ -94,6 +94,12 @@ class WorkOrder extends Model
             && in_array($ultima->user_role, ['dev', 'coordinator', 'engineer'], true);
     }
 
+    /** Imagens anexadas (até WorkOrderImage::MAXIMO_POR_OS), na ordem de envio. */
+    public function images()
+    {
+        return $this->hasMany(WorkOrderImage::class)->orderBy('created_at')->orderBy('id');
+    }
+
     /** Histórico (mais antigo primeiro). */
     public function events()
     {

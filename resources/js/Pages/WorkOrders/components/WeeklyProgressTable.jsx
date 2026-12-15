@@ -1,8 +1,10 @@
 import React, { useState, useMemo } from 'react';
+import { router } from '@inertiajs/react';
 import useSelecaoOs from '../lib/useSelecaoOs';
 import { pdf } from '@react-pdf/renderer';
 import ReportPdfTemplate from './ReportPdfTemplate';
 import ExportReportOptionsModal from './ExportReportOptionsModal';
+import ImagensNoPdf, { useImagensNoPdf } from './ImagensNoPdf';
 import useEstadoSessao from '@/utils/useEstadoSessao';
 import { FILTROS_VAZIOS, baixarBlob, baixarOsPdf, baixarVariasOsPdf, osDoAndamento, selosDeOrigem } from '../lib/os';
 import EditWorkOrderModal from './EditWorkOrderModal';
@@ -16,7 +18,8 @@ export default function WeeklyProgressTable({
     filtros = FILTROS_VAZIOS,
     weekStart,
     weekEnd,
-    currentUser
+    currentUser,
+    onVerHistorico,
 }) {
     const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
     const [selectedOsId, setSelectedOsId] = useState(null);
@@ -93,13 +96,20 @@ export default function WeeklyProgressTable({
     const toggleSelectAll = selecao.alternarTodos;
     const toggleSelectRow = selecao.alternar;
 
-    const handleExportPDF = (os) => baixarOsPdf(os);
+    const [imagensNoPdf, setImagensNoPdf] = useImagensNoPdf();
+    const handleExportPDF = (os) => baixarOsPdf(os, { comImagens: imagensNoPdf });
+    // Abre outra OS no mesmo modal (geradora, gerada, citada no histórico).
+    const abrirOsPorId = (id) => {
+        const alvo = workOrders.find(o => o.id === id);
+        if (alvo) { setOsToEdit(alvo); setIsEditModalOpen(true); }
+        else router.visit(route('work-orders.show', id));
+    };
 
     // Uma OS por arquivo, na mesma ordem em que aparecem na tabela.
     const handleBaixarSelecionadas = async () => {
         if (baixandoLote) return;
         try {
-            await baixarVariasOsPdf(selecao.selecionadasEm(workOrders), (atual, total) => setBaixandoLote({ atual, total }));
+            await baixarVariasOsPdf(selecao.selecionadasEm(workOrders), (atual, total) => setBaixandoLote({ atual, total }), { comImagens: imagensNoPdf });
         } finally {
             setBaixandoLote(null);
         }
@@ -219,6 +229,8 @@ export default function WeeklyProgressTable({
                     <span className="tabular-nums text-white">{sortedAndFilteredWorkOrders.length}</span> {sortedAndFilteredWorkOrders.length === 1 ? 'ordem de serviço' : 'ordens de serviço'}
                     {selectedIds.length > 0 && <span className="text-blue-300"> · {selectedIds.length} selecionada{selectedIds.length === 1 ? '' : 's'}</span>}
                 </span>
+                {/* Vale para o download de cada linha e para o "Baixar OS" em lote */}
+                <ImagensNoPdf valor={imagensNoPdf} onChange={setImagensNoPdf} />
                 {selectedIds.length > 0 && (
                     <>
                         <button

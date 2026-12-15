@@ -204,10 +204,11 @@ Table work_order_events [headercolor: #1D4ED8] {
   user_id       uuid [note: 'Quem agiu (nulo se o usuário foi apagado)']
   user_name     varchar(120) [note: 'Nome na hora do evento']
   user_role     varchar(30) [note: 'Cargo na hora: intern, engineer, coordinator...']
-  action        varchar(40) [not null, note: 'checagem | observacao | comentario_engenheiro | disparo | status | inativacao | reprogramada_de']
+  action        varchar(40) [not null, note: 'checagem | observacao | comentario_engenheiro | disparo | status | inativacao | reagendamento | reprogramada_de | motivo_inativacao | aprovacao_desfeita | imagem_adicionada | imagem_removida | separacao_bb_be']
   from_value    varchar(120)
   to_value      varchar(120)
   note          text [note: 'Texto escrito (motivo, observação, comentário)']
+  related_work_order_id uuid [note: 'A outra OS envolvida (inativou -> a nova; criada pela reprogramação -> a antiga). Abre num clique']
   created_at    timestamp [not null]
 
   indexes {
@@ -215,6 +216,27 @@ Table work_order_events [headercolor: #1D4ED8] {
   }
 
   Note: 'Histórico da OS: checagem do estagiário, observações de cada um, comentário do engenheiro, disparo e reprogramação, com autor e cargo. Só cresce.'
+}
+
+Table work_order_images [headercolor: #1D4ED8] {
+  id            uuid [pk]
+  work_order_id uuid [not null]
+  path          varchar(255) [not null, note: 'Disco privado; imagem reduzida (máx. 1600 px, JPEG)']
+  thumb_path    varchar(255) [not null, note: 'Miniatura (máx. 400 px, JPEG)']
+  original_name varchar(255) [not null]
+  size_bytes    int [not null]
+  width         smallint [not null]
+  height        smallint [not null]
+  caption       varchar(200) [note: 'Legenda opcional']
+  uploaded_by   uuid [note: 'Quem anexou']
+  created_at    timestamp
+  updated_at    timestamp
+
+  indexes {
+    (work_order_id, created_at)
+  }
+
+  Note: 'Imagens da OS: até 5 por OS (regra no servidor). Anexa quem edita a OS e o terceiro nas OS da empresa dele; servidas só para quem pode ver a OS.'
 }
 
 Table work_order_activity [headercolor: #1D4ED8] {
@@ -233,10 +255,30 @@ Table work_order_activity [headercolor: #1D4ED8] {
   Note: 'Atividades registradas durante a execução de uma OS (o que foi feito, por quem, início e fim).'
 }
 
+Table cruises [headercolor: #0F766E] {
+  id         uuid [pk]
+  vessel_id  uuid [not null]
+  name       varchar(120) [not null, note: 'Ex.: Cruzeiro 2026. Único por embarcação']
+  year       smallint [not null, note: 'Ano do plano; agrupa e ordena']
+  notes      text [note: 'Objetivo / observações']
+  created_by uuid
+  updated_by uuid
+  created_at timestamp
+  updated_at timestamp
+
+  indexes {
+    (vessel_id, name) [unique]
+    (vessel_id, year)
+  }
+
+  Note: 'Cruzeiro: agrupa 1 ou mais etapas (cruise_legs). As datas dele não são gravadas: vêm da primeira e da última etapa.'
+}
+
 Table cruise_legs [headercolor: #0F766E] {
   id             uuid [pk]
   vessel_id      uuid [not null]
-  leg_number     smallint [not null, note: 'Nº da etapa (Etapa 01, 02...); não repete no mesmo ano']
+  cruise_id      uuid [not null, note: 'Cruzeiro a que a etapa pertence (da mesma embarcação)']
+  leg_number     smallint [not null, note: 'Nº da etapa (Etapa 01, 02...); não repete dentro do cruzeiro']
   area           varchar(255) [not null, note: 'Área de operação, ex.: Oceânico Sul']
   starts_at      date [not null]
   ends_at        date [not null, note: '>= starts_at; etapas da mesma embarcação não se sobrepõem']
@@ -252,7 +294,7 @@ Table cruise_legs [headercolor: #0F766E] {
     (vessel_id, starts_at)
   }
 
-  Note: 'Plano de cruzeiro: uma linha por etapa. É o período em que a embarcação está fora (hachurado no calendário de OS).'
+  Note: 'Etapa de um cruzeiro: uma linha por etapa. É o período em que a embarcação está fora (hachurado no calendário de OS).'
 }
 
 Table execution_windows [headercolor: #1D4ED8] {
@@ -634,12 +676,19 @@ Ref: work_orders.inactivated_by > users.id [delete: set null]
 Ref: work_orders.rescheduled_from_id > work_orders.id [delete: set null]
 Ref: work_order_events.work_order_id > work_orders.id [delete: cascade]
 Ref: work_order_events.user_id > users.id [delete: set null]
+Ref: work_order_events.related_work_order_id > work_orders.id [delete: set null]
+Ref: work_order_images.work_order_id > work_orders.id [delete: cascade]
+Ref: work_order_images.uploaded_by > users.id [delete: set null]
 Ref: work_order_activity.work_order_id > work_orders.id [delete: cascade]
 Ref: work_order_activity.responsible_user_id > users.id [delete: set null]
 Ref: work_order_activity.created_by > users.id [delete: set null]
 Ref: work_order_activity.updated_by > users.id [delete: set null]
 
 // Janelas de execução
+Ref: cruises.vessel_id > vessels.id [delete: cascade]
+Ref: cruises.created_by > users.id [delete: set null]
+Ref: cruises.updated_by > users.id [delete: set null]
+Ref: cruise_legs.cruise_id > cruises.id [delete: cascade]
 Ref: cruise_legs.vessel_id > vessels.id [delete: cascade]
 Ref: cruise_legs.created_by > users.id [delete: set null]
 Ref: cruise_legs.updated_by > users.id [delete: set null]
@@ -711,6 +760,7 @@ TableGroup frota_e_equipamentos {
   vessels
   equipment
   component
+  cruises
   cruise_legs
 }
 
@@ -718,6 +768,7 @@ TableGroup ordens_de_servico {
   work_orders
   work_order_activity
   work_order_events
+  work_order_images
   execution_windows
   execution_window_work_order
 }

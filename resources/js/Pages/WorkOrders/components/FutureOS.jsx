@@ -3,6 +3,7 @@ import useEstadoSessao from '@/utils/useEstadoSessao';
 import { pdf } from '@react-pdf/renderer';
 import { aprovadaPelaGestao, baixarBlob, baixarVariasOsPdf, passaFiltroDeOrigem, quemFez, selosDeOrigem, ultimoEvento } from '../lib/os';
 import useSelecaoOs from '../lib/useSelecaoOs';
+import ImagensNoPdf, { useImagensNoPdf } from './ImagensNoPdf';
 import PlanningReportPdfTemplate from './PlanningReportPdfTemplate';
 import { router } from '@inertiajs/react';
 import DispatchOSModal from './DispatchOSModal';
@@ -68,7 +69,8 @@ export default function FutureOS({
     periodFilter,
     typeFilter,
     planFilter,
-    currentUser
+    currentUser,
+    onVerHistorico,
 }) {
     // Busca e checagem do estagiário: controles próprios desta aba (a barra
     // de Filtros não vale aqui). Ficam na sessão.
@@ -220,6 +222,13 @@ export default function FutureOS({
 
     // O modal recebe a versão mais recente da OS (lançar uma atividade recarrega a lista).
     const osEmEdicao = osToEdit ? (workOrders.find(o => o.id === osToEdit.id) ?? osToEdit) : null;
+    // Abre outra OS no mesmo modal (geradora, gerada, citada no histórico).
+    const abrirOsPorId = (id) => {
+        const alvo = workOrders.find(o => o.id === id);
+        if (alvo) setOsToEdit(alvo);
+        else router.visit(route('work-orders.show', id));
+    };
+    const [imagensNoPdf, setImagensNoPdf] = useImagensNoPdf();
 
     const selecao = useSelecaoOs(futureWorkOrders);
     const qtdSelecionadas = selecao.selecionados.length;
@@ -228,7 +237,7 @@ export default function FutureOS({
     const baixarSelecionadas = async () => {
         if (baixandoLote) return;
         try {
-            await baixarVariasOsPdf(selecao.selecionadasEm(workOrders), (atual, total) => setBaixandoLote({ atual, total }));
+            await baixarVariasOsPdf(selecao.selecionadasEm(workOrders), (atual, total) => setBaixandoLote({ atual, total }), { comImagens: imagensNoPdf });
         } finally {
             setBaixandoLote(null);
         }
@@ -401,6 +410,7 @@ export default function FutureOS({
                 </span>
                 {qtdSelecionadas > 0 && (
                     <>
+                        <ImagensNoPdf valor={imagensNoPdf} onChange={setImagensNoPdf} />
                         <button
                             onClick={baixarSelecionadas}
                             disabled={Boolean(baixandoLote)}
@@ -700,6 +710,7 @@ export default function FutureOS({
                 os={dispatchModalOS} 
                 onConfirm={handleConfirmDispatch}
                 erro={erroDisparo}
+                onAbrirOs={abrirOsPorId}
             />
 
             <EditWorkOrderModal
@@ -709,12 +720,16 @@ export default function FutureOS({
                 equipments={equipments}
                 users={users}
                 currentUser={currentUser}
+                todasOs={workOrders}
+                onAbrirOs={abrirOsPorId}
+                onVerHistorico={onVerHistorico && ((os) => { setOsToEdit(null); onVerHistorico(os); })}
             />
 
             <InactivateOSModal
                 isOpen={!!osToInactivate}
                 onClose={() => setOsToInactivate(null)}
                 os={osToInactivate}
+                onAbrirOs={abrirOsPorId}
             />
 
             <WeekPickerModal

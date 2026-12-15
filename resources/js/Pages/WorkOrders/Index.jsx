@@ -9,12 +9,13 @@ import WeeklyProgress from './components/WeeklyProgress';
 import FullPlan from './components/FullPlan';
 import FutureOS from './components/FutureOS';
 import FleetCalendar from './components/FleetCalendar';
+import HistoricoOS from './components/HistoricoOS';
 import WorkOrdersTabBar from './components/WorkOrdersTabBar';
 import CreateWorkOrderModal from '@/Pages/WorkOrders/components/CreateOSModal';
 import WeekPickerModal from './components/WeekPickerModal';
 import { getMonday, getSunday, formatWeekRange } from '@/utils/weeks';
 
-const TABS_VALIDAS = ['planning', 'future', 'weekly', 'calendar'];
+const TABS_VALIDAS = ['planning', 'future', 'weekly', 'calendar', 'history'];
 // Abas em que a barra de Filtros vale. Métricas e Planejamento têm os
 // próprios controles -- o botão some lá para não confundir.
 const ABAS_COM_FILTRO = ['weekly', 'calendar'];
@@ -56,7 +57,7 @@ function GrupoFiltro({ titulo, opcoes, marcados = [], onChange }) {
     );
 }
 
-export default function Index({ auth, workOrders = [], equipments = [], users = [], cruisePlans = {} }) {
+export default function Index({ auth, workOrders = [], osOutrasEmbarcacoes = [], equipments = [], users = [], cruisePlans = {} }) {
     // Ao chegar aqui vindo de outra página (ex.: Janela de Execução clicando
     // numa aba da barra), respeita qual aba foi pedida em vez de sempre cair
     // em Métricas -- ver WorkOrdersTabBar.jsx.
@@ -72,6 +73,16 @@ export default function Index({ auth, workOrders = [], equipments = [], users = 
         setActiveTabState(aba);
         setAbaSalva(aba);
         setAbasVisitadas((v) => (v.has(aba) ? v : new Set([...v, aba])));
+    };
+    // Aba Histórico já numa tarefa: vem do modal ("Histórico da tarefa") ou da
+    // página da OS (?tab=history&equipamento=...&tarefa=...).
+    const [focoHistorico, setFocoHistorico] = useState(() => {
+        const q = new URLSearchParams(window.location.search);
+        return q.get('equipamento') ? { equipamento: q.get('equipamento'), tarefa: q.get('tarefa'), chave: Date.now() } : null;
+    });
+    const verHistorico = (os) => {
+        setFocoHistorico({ equipamento: os.equipment_id, tarefa: os.description, chave: Date.now() });
+        setActiveTab('history');
     };
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -220,17 +231,22 @@ export default function Index({ auth, workOrders = [], equipments = [], users = 
                     )}
                     {abasVisitadas.has('future') && (
                         <div className={activeTab === 'future' ? 'h-full' : 'hidden'}>
-                            <FutureOS currentUser={auth?.user} cruisePlans={cruisePlans} workOrders={workOrders} equipments={equipments} users={users} {...SEM_FILTRO} />
+                            <FutureOS currentUser={auth?.user} cruisePlans={cruisePlans} workOrders={workOrders} equipments={equipments} users={users} onVerHistorico={verHistorico} {...SEM_FILTRO} />
                         </div>
                     )}
                     {abasVisitadas.has('weekly') && (
                         <div className={activeTab === 'weekly' ? 'h-full' : 'hidden'}>
-                            <WeeklyProgress currentUser={auth?.user} workOrders={workOrders} equipments={equipments} users={users} filtros={filtros} weekStart={weekStart} weekEnd={weekEnd} />
+                            <WeeklyProgress currentUser={auth?.user} workOrders={workOrders} equipments={equipments} users={users} filtros={filtros} weekStart={weekStart} weekEnd={weekEnd} onVerHistorico={verHistorico} />
+                        </div>
+                    )}
+                    {abasVisitadas.has('history') && (
+                        <div className={activeTab === 'history' ? 'h-full' : 'hidden'}>
+                            <HistoricoOS currentUser={auth?.user} workOrders={workOrders} equipments={equipments} users={users} foco={focoHistorico} />
                         </div>
                     )}
                     {abasVisitadas.has('calendar') && (
                         <div className={activeTab === 'calendar' ? 'h-full' : 'hidden'}>
-                            <FleetCalendar currentUser={auth?.user} workOrders={workOrders} equipments={equipments} cruisePlans={cruisePlans} filtros={filtros} />
+                            <FleetCalendar currentUser={auth?.user} workOrders={workOrders} osOutrasEmbarcacoes={osOutrasEmbarcacoes} equipments={equipments} cruisePlans={cruisePlans} filtros={filtros} />
                         </div>
                     )}
                 </div>

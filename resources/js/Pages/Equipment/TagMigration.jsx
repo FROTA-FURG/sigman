@@ -70,8 +70,8 @@ function BadgeConfianca({ sugestao }) {
     if (!sugestao) return null;
     const c = CONFIANCA[sugestao.confianca];
     return (
-        <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ring-inset ${c.cls}`} title={sugestao.motivo}>
-            {c.rot}{sugestao.motivo ? ` · ${sugestao.motivo}` : ''}
+        <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ring-inset ${c.cls}`} title={`${c.rot}${sugestao.motivo ? ` · ${sugestao.motivo}` : ''}`}>
+            Sugestão
         </span>
     );
 }
@@ -130,14 +130,7 @@ export default function TagMigration({
         [candidatos],
     );
     const comPlano = semVinculo.filter((e) => e.os_plano_52 > 0);
-    const comPlanoSemSugestao = comPlano.filter((e) => !sugestoes.porEquipamento[e.id]);
     const provaveisNovos = pendentes.filter((l) => !sugestoes.porLinha[l.tag_novo]);
-
-    // Equipamento criado como "novo" que parece ser um antigo ainda sem vínculo.
-    const duplicados = useMemo(() => criadosNovos.map((novo) => {
-        const parecido = sugerirVinculos(candidatos, [{ tag_novo: novo.tag_number, equipamento: novo.name, tag_antigo: null }]).porLinha[novo.tag_number];
-        return { novo, parecido: parecido?.equipamento || null };
-    }), [criadosNovos, candidatos]);
 
     const linhasVisiveis = filtroLinhas === 'novos'
         ? provaveisNovos
@@ -254,37 +247,11 @@ export default function TagMigration({
                                   onClick={() => setFiltroLinhas('todas')} ativo={filtroLinhas === 'todas'} />
                     </div>
 
-                    {comPlanoSemSugestao.length > 0 && (
-                        <p className="mt-3 rounded-md border border-orange-500/30 bg-orange-500/10 px-3 py-2 text-xs text-orange-200">
-                            {comPlanoSemSugestao.length} equipamento{comPlanoSemSugestao.length === 1 ? '' : 's'} com OS do Plano de 52 semanas sem sugestão automática —
-                            escolha a linha manualmente na tabela abaixo. Não use "Novo equipamento" para eles: as OS ficariam no equipamento antigo.
-                        </p>
-                    )}
                 </div>
 
                 {toast && (
                     <div className="fixed right-6 top-6 z-50 max-w-md rounded-lg border border-emerald-500/40 bg-slate-900 px-4 py-3 text-sm text-emerald-300 shadow-xl">
                         {toast}
-                    </div>
-                )}
-
-                {/* DUPLICADOS PROVÁVEIS */}
-                {duplicados.some((d) => d.parecido) && (
-                    <div className="mb-6 rounded-lg border border-red-500/30 bg-red-500/5 p-4">
-                        <h2 className="text-sm font-semibold text-red-300">Possível duplicado</h2>
-                        <p className="mt-1 text-xs text-slate-400">
-                            Estes foram criados como "novo equipamento", mas parecem ser um equipamento antigo que ainda está sem vínculo (e que tem as OS).
-                            Confira: o certo seria vincular o antigo e não manter os dois.
-                        </p>
-                        <ul className="mt-2 space-y-1 text-xs">
-                            {duplicados.filter((d) => d.parecido).map(({ novo, parecido }) => (
-                                <li key={novo.id} className="text-slate-300">
-                                    <span className="font-mono text-red-300">{novo.tag_number}</span> {novo.name} ({novo.os_total} OS)
-                                    {' ≈ '}
-                                    <span className="font-mono text-amber-300">{parecido.tag_number}</span> {parecido.name} ({parecido.os_total} OS, {parecido.os_plano_52} do plano)
-                                </li>
-                            ))}
-                        </ul>
                     </div>
                 )}
 
@@ -443,6 +410,7 @@ export default function TagMigration({
                                                             <td className="py-0.5 pr-3">{linha.equipamento}</td>
                                                             <td className="py-0.5 pr-3 font-mono">
                                                                 {linha.tag_antigo ? linha.tag_antigo : <span className="italic text-slate-600">não informado</span>}
+                                                                {linha.tag_antigo_compartilhado && <span className="ml-1 rounded bg-amber-500/15 px-1 text-[9px] font-bold uppercase text-amber-300" title="O mesmo tag antigo aparece em outra linha da planilha: decida à mão">compartilhado</span>}
                                                             </td>
                                                             <td className="py-0.5 font-mono font-bold text-blue-400">{linha.tag_novo}</td>
                                                         </tr>
@@ -542,6 +510,7 @@ export default function TagMigration({
                                     <p key={i} className="text-xs text-slate-600">
                                         <span className="font-mono">{m.tag_novo}</span> — {m.equipamento}
                                         {m.tag_antigo ? <> (tag antigo: <span className="font-mono">{m.tag_antigo}</span>)</> : null}
+                                        {m.motivo ? <span className="text-amber-500/70"> — {m.motivo}</span> : null}
                                     </p>
                                 ))}
                             </div>

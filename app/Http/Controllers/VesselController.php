@@ -87,31 +87,51 @@ class VesselController extends Controller
             'equipmentsCount' => $vessel->equipments_count ?? 0,
         ];
 
-        // Plano de cruzeiro: uma linha por etapa (CRUD em CruiseLegController).
+        // Plano de cruzeiro: cruzeiros com 1 ou mais etapas (CRUD em CruiseController / CruiseLegController).
         $quem = fn ($u) => $u ? ($u->nickname ?: $u->username) : null;
-        $cruiseLegs = $vessel->cruiseLegs()
-            ->with(['creator:id,username,nickname', 'updater:id,username,nickname'])
+        $cruises = $vessel->cruises()
+            ->with(['creator:id,username,nickname', 'updater:id,username,nickname', 'legs.creator:id,username,nickname', 'legs.updater:id,username,nickname'])
             ->get()
-            ->map(fn ($etapa) => [
-            'id' => $etapa->id,
-            'legNumber' => $etapa->leg_number,
-            'area' => $etapa->area,
-            'startsAt' => $etapa->starts_at->format('Y-m-d'),
-            'endsAt' => $etapa->ends_at->format('Y-m-d'),
-            'embarkPort' => $etapa->embark_port,
-            'disembarkPort' => $etapa->disembark_port,
-            'notes' => $etapa->notes,
-            'createdBy' => $quem($etapa->creator),
-            'createdAt' => $etapa->created_at?->toIso8601String(),
-            'updatedBy' => $quem($etapa->updater),
-            'updatedAt' => $etapa->updated_at?->toIso8601String(),
-        ]);
+            ->map(function ($cruzeiro) use ($quem) {
+                $etapas = $cruzeiro->legs->map(fn ($etapa) => [
+                    'id' => $etapa->id,
+                    'cruiseId' => $etapa->cruise_id,
+                    'legNumber' => $etapa->leg_number,
+                    'area' => $etapa->area,
+                    'startsAt' => $etapa->starts_at->format('Y-m-d'),
+                    'endsAt' => $etapa->ends_at->format('Y-m-d'),
+                    'embarkPort' => $etapa->embark_port,
+                    'disembarkPort' => $etapa->disembark_port,
+                    'notes' => $etapa->notes,
+                    'createdBy' => $quem($etapa->creator),
+                    'createdAt' => $etapa->created_at?->toIso8601String(),
+                    'updatedBy' => $quem($etapa->updater),
+                    'updatedAt' => $etapa->updated_at?->toIso8601String(),
+                ])->values();
+
+                return [
+                    'id' => $cruzeiro->id,
+                    'name' => $cruzeiro->name,
+                    'year' => $cruzeiro->year,
+                    'notes' => $cruzeiro->notes,
+                    // Datas do cruzeiro = primeira e última etapa (não são gravadas).
+                    'startsAt' => $etapas->min('startsAt'),
+                    'endsAt' => $etapas->max('endsAt'),
+                    'createdBy' => $quem($cruzeiro->creator),
+                    'createdAt' => $cruzeiro->created_at?->toIso8601String(),
+                    'updatedBy' => $quem($cruzeiro->updater),
+                    'updatedAt' => $cruzeiro->updated_at?->toIso8601String(),
+                    'legs' => $etapas,
+                ];
+            })
+            ->sortBy(fn ($c) => ($c['startsAt'] ?? "{$c['year']}-12-31").'|'.$c['name'])
+            ->values();
 
         return Inertia::render('Vessels/VesselDetails', [ 
             'vessel'     => $formattedVessel,
             'equipments' => $equipments, 
             'users'      => $users,
-            'cruiseLegs' => $cruiseLegs,
+            'cruises' => $cruises,
             'canEditCruisePlan' => CruiseLegController::podeEditar(auth()->user()),
             // Embarcações com medição de espessura cadastrada (hoje AS e CM1) ganham o atalho.
             'hasHullThickness' => $vessel->hullRegions()->exists(),

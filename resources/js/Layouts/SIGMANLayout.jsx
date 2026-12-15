@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import NotificationBell from '@/Components/NotificationBell';
+import FlashToast from '@/Components/FlashToast';
 
 // Este componente é o layout base que envolve as páginas do sistema
 export default function SIGMANLayout({ children }) {
@@ -199,6 +200,9 @@ export default function SIGMANLayout({ children }) {
 
                 {/* Aqui entra o conteúdo do Dashboard.jsx */}
                 {children}
+
+                {/* Avisos de sucesso/erro vindos do servidor */}
+                <FlashToast />
             </main>
 
         </div>

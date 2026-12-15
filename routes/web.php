@@ -11,10 +11,12 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ServiceRequestController;
 use App\Http\Controllers\ThirdPartyController;
 use App\Http\Controllers\WorkOrderController;
+use App\Http\Controllers\WorkOrderImageController;
 use App\Http\Controllers\WorkOrderActivityController;
 use App\Http\Controllers\CrewController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VesselController;
+use App\Http\Controllers\CruiseController;
 use App\Http\Controllers\CruiseLegController;
 use App\Http\Controllers\HullThicknessController;
 use App\Http\Controllers\DryDockingController;
@@ -80,6 +82,12 @@ Route::middleware(['auth', 'verified', 'third_party'])->group(function () {
     Route::post('/work-orders/{id}/inactivate', [WorkOrderController::class, 'inactivate'])->name('work-orders.inactivate');
     Route::put('/work-orders/{id}/inactivation-reason', [WorkOrderController::class, 'updateInactivationReason'])->name('work-orders.inactivation-reason');
 
+    // Imagens da OS (até 5; arquivo servido só para quem pode ver a OS)
+    Route::post('/work-orders/{id}/images', [WorkOrderImageController::class, 'store'])->name('work-orders.images.store');
+    Route::get('/work-order-images/{image}', [WorkOrderImageController::class, 'file'])->name('work-orders.images.file');
+    Route::patch('/work-order-images/{image}', [WorkOrderImageController::class, 'update'])->name('work-orders.images.update');
+    Route::delete('/work-order-images/{image}', [WorkOrderImageController::class, 'destroy'])->name('work-orders.images.destroy');
+
     // Janelas de Execução (lote de OS agrupado por disponibilidade da embarcação)
     Route::resource('execution-windows', ExecutionWindowController::class)->only(['index', 'show', 'store', 'update', 'destroy']);
 
@@ -95,7 +103,10 @@ Route::middleware(['auth', 'verified', 'third_party'])->group(function () {
     Route::put('/vessels/{id}', [VesselController::class, 'update'])->name('vessels.update');
 
     // Plano de cruzeiro (etapas) -- CRUD na tela de detalhes da embarcação
-    Route::post('/vessels/{vessel}/cruise-legs', [CruiseLegController::class, 'store'])->name('cruise-legs.store');
+    Route::post('/vessels/{vessel}/cruises', [CruiseController::class, 'store'])->name('cruises.store');
+    Route::put('/cruises/{cruise}', [CruiseController::class, 'update'])->name('cruises.update');
+    Route::delete('/cruises/{cruise}', [CruiseController::class, 'destroy'])->name('cruises.destroy');
+    Route::post('/cruises/{cruise}/legs', [CruiseLegController::class, 'store'])->name('cruise-legs.store');
     Route::put('/cruise-legs/{cruiseLeg}', [CruiseLegController::class, 'update'])->name('cruise-legs.update');
     Route::delete('/cruise-legs/{cruiseLeg}', [CruiseLegController::class, 'destroy'])->name('cruise-legs.destroy');
 

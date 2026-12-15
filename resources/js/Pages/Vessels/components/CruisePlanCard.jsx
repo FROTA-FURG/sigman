@@ -1,12 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import CruiseLegModal from './CruiseLegModal';
+import CruiseModal from './CruiseModal';
 import { getISOWeek } from '@/utils/weeks';
 import { autoria } from './autoriaEtapa';
 
 /*
- * Plano de cruzeiro da embarcação: calendário anual (padrão) ou lista, no
- * mesmo card. Cor = área de operação (a mesma área tem sempre a mesma cor no
- * ano); o nº da etapa e os portos aparecem ao passar o cursor e na lista.
+ * Plano de cruzeiro da embarcação: um cruzeiro tem 1 ou mais etapas.
+ * Calendário anual (padrão) ou lista em árvore (cruzeiro > etapas), no mesmo
+ * card. Cor = área de operação (a mesma área tem sempre a mesma cor); o nº da
+ * etapa, o cruzeiro e os portos aparecem ao passar o cursor e na lista.
  */
 
 const MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
@@ -28,6 +30,13 @@ function situacao(e, dia) {
     if (e.endsAt < dia) return { rot: 'Concluída', cls: 'text-slate-500' };
     if (e.startsAt <= dia) return { rot: 'Em curso', cls: 'bg-sky-500/15 text-sky-300 ring-1 ring-inset ring-sky-500/30' };
     return null;
+}
+
+function situacaoCruzeiro(c, dia) {
+    if (!c.startsAt) return { rot: 'Sem etapas', cls: 'bg-slate-700/60 text-slate-300' };
+    if (c.endsAt < dia) return { rot: 'Concluído', cls: 'bg-slate-700/60 text-slate-300' };
+    if (c.startsAt <= dia) return { rot: 'Em curso', cls: 'bg-sky-500/15 text-sky-300 ring-1 ring-inset ring-sky-500/30' };
+    return { rot: 'Planejado', cls: 'bg-violet-500/15 text-violet-300 ring-1 ring-inset ring-violet-500/30' };
 }
 
 function gradeDoMes(ano, mes) {
@@ -66,7 +75,7 @@ function Mes({ ano, mes, etapaDoDia, corDaArea, etapaSobCursor, setEtapaSobCurso
                 onMouseEnter={() => setEtapaSobCursor(etapa.id)}
                 onMouseLeave={() => setEtapaSobCursor(null)}
                 onClick={() => onAbrir(etapa)}
-                title={[`${nomeEtapa(etapa)} · ${etapa.area}`, `${br(etapa.startsAt)} a ${br(etapa.endsAt)} (${dias(etapa)} dias)`, `${etapa.embarkPort} → ${etapa.disembarkPort}`, ...autoria(etapa)].join('\n')}
+                title={[`${etapa.cruiseName} · ${nomeEtapa(etapa)} · ${etapa.area}`, `${br(etapa.startsAt)} a ${br(etapa.endsAt)} (${dias(etapa)} dias)`, `${etapa.embarkPort} → ${etapa.disembarkPort}`, ...autoria(etapa)].join('\n')}
                 className={`flex h-5 items-center justify-center text-[10px] font-semibold text-slate-950 transition ${ponta} ${ehHoje ? 'ring-2 ring-inset ring-white' : ''}`}
                 style={{ backgroundColor: cor, opacity: etapaSobCursor && !emFoco ? 0.35 : 1 }}
             >
@@ -98,14 +107,22 @@ function Mes({ ano, mes, etapaDoDia, corDaArea, etapaSobCursor, setEtapaSobCurso
     );
 }
 
-export default function CruisePlanCard({ vessel, etapas = [], podeEditar = false }) {
+export default function CruisePlanCard({ vessel, cruises = [], podeEditar = false }) {
     const diaDeHoje = hoje();
     const [visao, setVisao] = useState('calendario');
     const [ano, setAno] = useState(() => new Date().getFullYear());
     const [etapaSobCursor, setEtapaSobCursor] = useState(null);
-    const [modal, setModal] = useState({ aberto: false, etapa: null });
+    const [modal, setModal] = useState({ aberto: false, etapa: null, cruiseId: null });
+    const [modalCruzeiro, setModalCruzeiro] = useState({ aberto: false, cruzeiro: null });
+    const [recolhidos, setRecolhidos] = useState(() => new Set()); // cruzeiros fechados na árvore
 
-    const abrir = (etapa = null) => podeEditar && setModal({ aberto: true, etapa });
+    const abrir = (etapa = null, cruiseId = null) => podeEditar && setModal({ aberto: true, etapa, cruiseId });
+
+    // Todas as etapas, cada uma sabendo o nome do cruzeiro (calendário e tooltips).
+    const etapas = useMemo(
+        () => cruises.flatMap((c) => c.legs.map((l) => ({ ...l, cruiseName: c.name }))).sort((a, b) => a.startsAt.localeCompare(b.startsAt)),
+        [cruises],
+    );
 
     // Área -> cor, pela ordem em que aparece no plano (estável entre anos).
     const corDaArea = useMemo(() => {
@@ -126,7 +143,9 @@ export default function CruisePlanCard({ vessel, etapas = [], podeEditar = false
     const doAno = etapas.filter((e) => e.startsAt.startsWith(String(ano)) || e.endsAt.startsWith(String(ano)));
     const diasDeMarNoAno = [...etapaDoDia.keys()].filter((k) => k.startsWith(String(ano))).length;
     const areasDoAno = [...new Set(doAno.map((e) => e.area))];
-    const lista = visao === 'lista' ? doAno : [];
+    // Árvore: cruzeiros do ano (do plano ou com alguma etapa nele).
+    const cruzeirosDoAno = cruises.filter((c) => c.year === ano || c.legs.some((l) => l.startsAt.startsWith(String(ano)) || l.endsAt.startsWith(String(ano))));
+    const alternarCruzeiro = (id) => setRecolhidos((r) => { const n = new Set(r); n.has(id) ? n.delete(id) : n.add(id); return n; });
 
     const botaoVisao = (chave, rotulo) => (
         <button
@@ -142,10 +161,18 @@ export default function CruisePlanCard({ vessel, etapas = [], podeEditar = false
         <div className="rounded-xl border border-slate-800 bg-[#0b203c]/90 p-6 shadow-lg backdrop-blur-md">
             <CruiseLegModal
                 aberto={modal.aberto}
-                onClose={() => setModal({ aberto: false, etapa: null })}
+                onClose={() => setModal({ aberto: false, etapa: null, cruiseId: null })}
                 vessel={vessel}
                 etapa={modal.etapa}
-                etapas={etapas}
+                cruiseIdInicial={modal.cruiseId}
+                cruises={cruises}
+            />
+            <CruiseModal
+                aberto={modalCruzeiro.aberto}
+                onClose={() => setModalCruzeiro({ aberto: false, cruzeiro: null })}
+                vessel={vessel}
+                cruzeiro={modalCruzeiro.cruzeiro}
+                anoSugerido={ano}
             />
 
             <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -155,14 +182,26 @@ export default function CruisePlanCard({ vessel, etapas = [], podeEditar = false
                     {botaoVisao('lista', 'Lista')}
                 </div>
                 {podeEditar && (
-                    <button
-                        type="button"
-                        onClick={() => abrir()}
-                        className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-500"
-                    >
-                        <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>
-                        Nova etapa
-                    </button>
+                    <div className="ml-auto flex flex-wrap gap-2">
+                        <button
+                            type="button"
+                            onClick={() => setModalCruzeiro({ aberto: true, cruzeiro: null })}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-blue-500/50 bg-blue-500/10 px-3 py-1.5 text-xs font-semibold text-blue-200 transition hover:bg-blue-500/20"
+                        >
+                            <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>
+                            Novo cruzeiro
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => abrir()}
+                            disabled={cruises.length === 0}
+                            title={cruises.length === 0 ? 'Crie um cruzeiro primeiro' : undefined}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                            <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>
+                            Nova etapa
+                        </button>
+                    </div>
                 )}
             </div>
 
@@ -176,7 +215,7 @@ export default function CruisePlanCard({ vessel, etapas = [], podeEditar = false
                     <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
                 </button>
                 <span className="ml-2 text-xs text-slate-400">
-                    {doAno.length} etapa{doAno.length === 1 ? '' : 's'} · <span className="font-semibold text-slate-200">{diasDeMarNoAno}</span> dia{diasDeMarNoAno === 1 ? '' : 's'} de cruzeiro
+                    {cruzeirosDoAno.length} cruzeiro{cruzeirosDoAno.length === 1 ? '' : 's'} · {doAno.length} etapa{doAno.length === 1 ? '' : 's'} · <span className="font-semibold text-slate-200">{diasDeMarNoAno}</span> dia{diasDeMarNoAno === 1 ? '' : 's'} de cruzeiro
                 </span>
             </div>
 
@@ -201,53 +240,90 @@ export default function CruisePlanCard({ vessel, etapas = [], podeEditar = false
                         ))}
                     </div>
                 </>
-            ) : lista.length === 0 ? (
+            ) : cruzeirosDoAno.length === 0 ? (
                 <p className="rounded-lg border border-dashed border-slate-700 px-4 py-6 text-center text-sm text-slate-500">
-                    Nenhuma etapa de cruzeiro em {ano}.
+                    Nenhum cruzeiro em {ano}.{podeEditar && ' Use "Novo cruzeiro" para começar.'}
                 </p>
             ) : (
-                <div className="overflow-x-auto rounded-lg border border-slate-800">
-                    <table className="w-full text-left text-xs">
-                        <thead className="bg-slate-900/70 text-[10px] uppercase tracking-wider text-slate-400">
-                            <tr>
-                                <th className="px-3 py-2">Etapa</th>
-                                <th className="px-3 py-2">Área</th>
-                                <th className="px-3 py-2">Início</th>
-                                <th className="px-3 py-2">Fim</th>
-                                <th className="px-3 py-2">Embarque</th>
-                                <th className="px-3 py-2">Desembarque</th>
-                                {podeEditar && <th className="px-2 py-2"><span className="sr-only">Ações</span></th>}
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-800">
-                            {lista.map((e) => {
-                                const sit = situacao(e, diaDeHoje);
-                                return (
-                                    <tr key={e.id} className={`transition hover:bg-slate-800/50 ${sit?.rot === 'Concluída' ? 'opacity-60' : ''}`} title={[e.notes, ...autoria(e)].filter(Boolean).join('\n')}>
-                                        <td className="whitespace-nowrap px-3 py-2">
-                                            <span className="font-bold text-white">{nomeEtapa(e)}</span>
-                                            {sit?.rot === 'Em curso' && <span className={`ml-2 rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase ${sit.cls}`}>{sit.rot}</span>}
-                                        </td>
-                                        <td className="whitespace-nowrap px-3 py-2 text-slate-200">
-                                            <span className="mr-1.5 inline-block h-2 w-2 rounded-sm align-middle" style={{ backgroundColor: corDaArea(e.area) }} />
-                                            {e.area}
-                                        </td>
-                                        <td className="whitespace-nowrap px-3 py-2 tabular-nums text-slate-300" title={br(e.startsAt)}>{brCurto(e.startsAt)}</td>
-                                        <td className="whitespace-nowrap px-3 py-2 tabular-nums text-slate-300" title={`${br(e.endsAt)} · ${dias(e)} dias`}>{brCurto(e.endsAt)}</td>
-                                        <td className="whitespace-nowrap px-3 py-2 text-slate-300">{e.embarkPort}</td>
-                                        <td className="whitespace-nowrap px-3 py-2 text-slate-300">{e.disembarkPort}</td>
-                                        {podeEditar && (
-                                            <td className="px-2 py-2 text-right">
-                                                <button type="button" onClick={() => abrir(e)} className="rounded p-1 text-slate-400 hover:bg-slate-700 hover:text-white" title="Editar ou excluir etapa">
-                                                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
-                                                </button>
-                                            </td>
-                                        )}
-                                    </tr>
-                                );
-                            })}
-                        </tbody>
-                    </table>
+                <div className="space-y-3">
+                    {cruzeirosDoAno.map((c) => {
+                        const sitC = situacaoCruzeiro(c, diaDeHoje);
+                        const fechado = recolhidos.has(c.id);
+                        const diasC = c.legs.reduce((t, e) => t + dias(e), 0);
+                        return (
+                            <div key={c.id} className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900/30">
+                                <div className="flex flex-wrap items-center gap-2 bg-slate-900/60 px-3 py-2.5">
+                                    <button type="button" onClick={() => alternarCruzeiro(c.id)} className="flex min-w-0 flex-1 items-center gap-2 text-left" aria-expanded={!fechado}>
+                                        <svg className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${fechado ? '' : 'rotate-90'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
+                                        <span className="truncate text-sm font-bold text-white">{c.name}</span>
+                                        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase ${sitC.cls}`}>{sitC.rot}</span>
+                                    </button>
+                                    <span className="text-[11px] text-slate-400" title={c.startsAt ? `${br(c.startsAt)} a ${br(c.endsAt)}` : undefined}>
+                                        {c.startsAt ? `${brCurto(c.startsAt)} a ${brCurto(c.endsAt)} · ` : ''}
+                                        {c.legs.length} etapa{c.legs.length === 1 ? '' : 's'}{diasC > 0 ? ` · ${diasC} dias` : ''}
+                                    </span>
+                                    {podeEditar && (
+                                        <span className="flex gap-1">
+                                            <button type="button" onClick={() => abrir(null, c.id)} className="rounded border border-slate-700 px-2 py-0.5 text-[11px] font-semibold text-slate-300 hover:bg-slate-800 hover:text-white" title="Adicionar etapa a este cruzeiro">+ Etapa</button>
+                                            <button type="button" onClick={() => setModalCruzeiro({ aberto: true, cruzeiro: c })} className="rounded p-1 text-slate-400 hover:bg-slate-700 hover:text-white" title="Editar ou excluir o cruzeiro">
+                                                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
+                                            </button>
+                                        </span>
+                                    )}
+                                </div>
+
+                                {!fechado && c.notes && <p className="border-t border-slate-800 px-4 py-2 text-[11px] italic text-slate-400">{c.notes}</p>}
+
+                                {!fechado && (c.legs.length === 0 ? (
+                                    <p className="border-t border-slate-800 px-4 py-4 text-center text-xs text-slate-500">Este cruzeiro ainda não tem etapas.</p>
+                                ) : (
+                                    <div className="overflow-x-auto border-t border-slate-800">
+                                        <table className="w-full text-left text-xs">
+                                            <thead className="text-[10px] uppercase tracking-wider text-slate-500">
+                                                <tr>
+                                                    <th className="py-1.5 pl-9 pr-3">Etapa</th>
+                                                    <th className="px-3 py-1.5">Área</th>
+                                                    <th className="px-3 py-1.5">Início</th>
+                                                    <th className="px-3 py-1.5">Fim</th>
+                                                    <th className="px-3 py-1.5">Embarque</th>
+                                                    <th className="px-3 py-1.5">Desembarque</th>
+                                                    {podeEditar && <th className="px-2 py-1.5"><span className="sr-only">Ações</span></th>}
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y divide-slate-800/70">
+                                                {c.legs.map((e) => {
+                                                    const sit = situacao(e, diaDeHoje);
+                                                    return (
+                                                        <tr key={e.id} className={`transition hover:bg-slate-800/50 ${sit?.rot === 'Concluída' ? 'opacity-60' : ''}`} title={[e.notes, ...autoria(e)].filter(Boolean).join('\n')}>
+                                                            <td className="whitespace-nowrap py-2 pl-9 pr-3">
+                                                                <span className="font-bold text-white">{nomeEtapa(e)}</span>
+                                                                {sit?.rot === 'Em curso' && <span className={`ml-2 rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase ${sit.cls}`}>{sit.rot}</span>}
+                                                            </td>
+                                                            <td className="whitespace-nowrap px-3 py-2 text-slate-200">
+                                                                <span className="mr-1.5 inline-block h-2 w-2 rounded-sm align-middle" style={{ backgroundColor: corDaArea(e.area) }} />
+                                                                {e.area}
+                                                            </td>
+                                                            <td className="whitespace-nowrap px-3 py-2 tabular-nums text-slate-300" title={br(e.startsAt)}>{brCurto(e.startsAt)}</td>
+                                                            <td className="whitespace-nowrap px-3 py-2 tabular-nums text-slate-300" title={`${br(e.endsAt)} · ${dias(e)} dias`}>{brCurto(e.endsAt)}</td>
+                                                            <td className="whitespace-nowrap px-3 py-2 text-slate-300">{e.embarkPort}</td>
+                                                            <td className="whitespace-nowrap px-3 py-2 text-slate-300">{e.disembarkPort}</td>
+                                                            {podeEditar && (
+                                                                <td className="px-2 py-2 text-right">
+                                                                    <button type="button" onClick={() => abrir(e)} className="rounded p-1 text-slate-400 hover:bg-slate-700 hover:text-white" title="Editar, mover ou excluir etapa">
+                                                                        <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
+                                                                    </button>
+                                                                </td>
+                                                            )}
+                                                        </tr>
+                                                    );
+                                                })}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                ))}
+                            </div>
+                        );
+                    })}
                 </div>
             )}
         </div>

@@ -6,6 +6,7 @@ const TABS = [
     { key: 'future', label: 'Planejamento' },
     { key: 'weekly', label: 'Andamento' },
     { key: 'calendar', label: 'Calendário' },
+    { key: 'history', label: 'Histórico' },
 ];
 
 /**

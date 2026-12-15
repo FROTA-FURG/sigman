@@ -1,0 +1,23 @@
+[90m= [39m[
+    "[34mmodo[39m" => "[32mSIMULAÇÃO (nada foi gravado)[39m",
+    "[34mcombinado[39m" => "[32mAS01-SMC-GBB/BE[39m",
+    "[34mbb[39m" => [
+      "[34mtag[39m" => "[32mAS-PPA-MOV-GBB-01-HID[39m",
+      "[34mnome[39m" => "[32mGuincho de pesca BB[39m",
+    ],
+    "[34mbe[39m" => [
+      "[34mtag[39m" => "[32mAS-PPA-MOV-GBE-01-HID[39m",
+      "[34mnome[39m" => "[32mGuincho de pesca BE[39m",
+    ],
+    "[34mos_duplicadas[39m" => [35m0[39m,
+    "[34matividades_copiadas[39m" => [35m0[39m,
+    "[34mcomponentes_copiados[39m" => [35m0[39m,
+    "[34mpontos_de_coleta_movidos_para_o_be[39m" => [35m0[39m,
+    "[34mficam_no_bb[39m" => [
+      "[34mpontos_de_coleta_de_oleo[39m" => [35m0[39m,
+      "[34msolicitacoes_de_servico[39m" => [35m0[39m,
+      "[34mequipamentos_filhos[39m" => [35m0[39m,
+      "[34matividades_nao_copiadas[39m" => [35m0[39m,
+    ],
+  ]
+

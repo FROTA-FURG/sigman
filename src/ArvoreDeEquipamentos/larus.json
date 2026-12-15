@@ -1,0 +1,357 @@
+{
+  "clean": [
+    {
+      "secao": "POPA",
+      "sistema": "SISTEMA DE MOVIMENTAÇÃO",
+      "equipamento": "A-frame (pórtico)",
+      "tag_novo": "LL-PPA-MOV-AFR-01-FIX",
+      "tag_antigo": null,
+      "componentes_sugeridos": [
+        "Roldana"
+      ]
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA HIDRÁULICO",
+      "equipamento": "Aftercooler",
+      "tag_novo": "LL-CMA-SHI-TDC-02-CAS",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "PROA",
+      "sistema": "SISTEMA DE FUNDEIO",
+      "equipamento": "Âncora da Lancha Larus",
+      "tag_novo": "LL-PRA-SAN-ANC-01",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
+      "equipamento": "Ar condicionado sala acústica",
+      "tag_novo": "LL-CMA-SDC-ARC-01-SPL",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA ELÉTRICO",
+      "equipamento": "Bateria de serviço 1",
+      "tag_novo": "LL-CMA-SEE-BAT-01-ELE",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA ELÉTRICO",
+      "equipamento": "Bateria de serviço 2",
+      "tag_novo": "LL-CMA-SEE-BAT-02-ELE",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA ELÉTRICO",
+      "equipamento": "Bateria de serviço 3",
+      "tag_novo": "LL-CMA-SEE-BAT-03-ELE",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA ELÉTRICO",
+      "equipamento": "Bateria de serviço 4",
+      "tag_novo": "LL-CMA-SEE-BAT-04-ELE",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE PROPULSÃO",
+      "equipamento": "Bomba Arrefecimento Motores 01",
+      "tag_novo": "LL-CMA-SPP-BAD-01-CTG",
+      "tag_antigo": "LL01-SAR-BAS01",
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE PROPULSÃO",
+      "equipamento": "Bomba Arrefecimento Motores 02",
+      "tag_novo": "LL-CMA-SPP-BAD-02-CTG",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE MOVIMENTAÇÃO",
+      "equipamento": "Bomba Hidráulica (Guincho Hidráulico)",
+      "tag_novo": "LL-CMA-MOV-BOM-01-HID",
+      "tag_antigo": "LL01-SHI-BHI01",
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA AUXILIAR",
+      "equipamento": "Bomba maceradora dos sanitários",
+      "tag_novo": "LL-CMA-SAX-BOM-02-CTG",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "POPA",
+      "sistema": "SISTEMA DE MOVIMENTAÇÃO",
+      "equipamento": "Caixa redutora do guincho de pesca",
+      "tag_novo": "LL-PPA-MOV-CRE-01-HID",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE PROPULSÃO",
+      "equipamento": "Caixa Reversora ZF 220 Motor 01",
+      "tag_novo": "LL-CMA-SPP-REV-01-HID",
+      "tag_antigo": "LL01-SPP-REVBB",
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE PROPULSÃO",
+      "equipamento": "Caixa Reversora ZF 220 Motor 02",
+      "tag_novo": "LL-CMA-SPP-REV-02-HID",
+      "tag_antigo": "LL01-SPP-REVBE",
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASARIA",
+      "sistema": "SISTEMA DE NAVEGAÇÃO",
+      "equipamento": "Ecosonda",
+      "tag_novo": "LL-CSA-SNV-ECS-01-ELT",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA HIDRÁULICO",
+      "equipamento": "Filtro de Óleo Hidráulico Diesel",
+      "tag_novo": "LL-CMA-SHI-FCH-01-CRT",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ESGOTAMENTO LASTRO",
+      "equipamento": "Filtro Separador Água e óleo",
+      "tag_novo": "LL-CMA-SEL-FSE-01-COA",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "POPA",
+      "sistema": "SISTEMA DE MOVIMENTAÇÃO",
+      "equipamento": "Guincho de Pesca",
+      "tag_novo": "LL-PPA-MOV-GDP-01-HID",
+      "tag_antigo": null,
+      "componentes_sugeridos": [
+        "Bloco de comando",
+        "Eixo",
+        "Freio",
+        "Roldana"
+      ]
+    },
+    {
+      "secao": "PROA",
+      "sistema": "SISTEMA DE MOVIMENTAÇÃO",
+      "equipamento": "Guincho Molinete",
+      "tag_novo": "LL-PRA-MOV-GMO-01-HID",
+      "tag_antigo": null,
+      "componentes_sugeridos": [
+        "Bloco de comando",
+        "Corrente",
+        "Freio"
+      ]
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
+      "equipamento": "Insuflador",
+      "tag_novo": "LL-CMA-SDC-INS-01-AXL",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA ELÉTRICO",
+      "equipamento": "Inversor de energia",
+      "tag_novo": "LL-CMA-SEE-IFQ-01-ELE",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "POPA",
+      "sistema": "SISTEMA DE GOVERNO NÁUTICO",
+      "equipamento": "Leme",
+      "tag_novo": "LL-PPA-SGN-UHI-02-HID",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASARIA",
+      "sistema": "SISTEMA DE NAVEGAÇÃO",
+      "equipamento": "Marine Radar",
+      "tag_novo": "LL-CSA-SNV-RDR-01-ELT",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASARIA",
+      "sistema": "SISTEMA DE NAVEGAÇÃO",
+      "equipamento": "Medidor Hidrográfico",
+      "tag_novo": "LL-CSA-SNV-MHG-01-ELT",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA ELÉTRICO",
+      "equipamento": "Motogerador",
+      "tag_novo": "LL-CMA-SEE-MGE-01-CMB",
+      "tag_antigo": "LL01-SEE-MGEBB",
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE PROPULSÃO",
+      "equipamento": "Motor de Combustão Principal 01",
+      "tag_novo": "LL-CMA-SPP-MCP-01-CMB",
+      "tag_antigo": "LL01-SPP-MCPBB",
+      "componentes_sugeridos": [
+        "Alternador 01 - partida do motor",
+        "Alternador 02 - bateria de serviço",
+        "Bateria 01 - partida do motor",
+        "Correia de transmissão",
+        "Filtro de Ar",
+        "Filtro de óleo lubrificante",
+        "Turbocompressor"
+      ]
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE PROPULSÃO",
+      "equipamento": "Motor de Combustão Principal 02",
+      "tag_novo": "LL-CMA-SPP-MCP-02-CMB",
+      "tag_antigo": "LL01-SPP-MCPBE",
+      "componentes_sugeridos": [
+        "Alternador 01 - partida do motor",
+        "Alternador 02 - bateria de serviço",
+        "Bateria 01 - partida do motor",
+        "Correia de transmissão",
+        "Turbocompressor"
+      ]
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA ELÉTRICO",
+      "equipamento": "Quadro elétrico geral",
+      "tag_novo": "LL-CMA-SEE-QDC-01-ELE",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "POPA",
+      "sistema": "SISTEMA DE MOVIMENTAÇÃO",
+      "equipamento": "Tambor do guincho de pesca",
+      "tag_novo": "LL-PPA-MOV-TRE-01-HID",
+      "tag_antigo": null,
+      "componentes_sugeridos": [
+        "Cabo de aço"
+      ]
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ARMAZENAMENTO E TRANSFERÊNCIA DE ÁGUA",
+      "equipamento": "Tanque água doce 01",
+      "tag_novo": "LL-CMA-SAA-TAN-01-ARM",
+      "tag_antigo": null,
+      "componentes_sugeridos": [
+        "Manômetro",
+        "Pressostato",
+        "Válvula esfera",
+        "Válvula globo"
+      ]
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ARMAZENAMENTO E TRANSFERÊNCIA DE ÁGUA",
+      "equipamento": "Tanque água doce 02",
+      "tag_novo": "LL-CMA-SAA-TAN-02-ARM",
+      "tag_antigo": null,
+      "componentes_sugeridos": [
+        "Válvula esfera",
+        "Válvula globo"
+      ]
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ARMAZENAMENTO E TRANSFERÊNCIA DE ÓLEO DIESEL",
+      "equipamento": "Tanques reservatórios de óleo diesel 01",
+      "tag_novo": "LL-CMA-SAO-TAN-03-ARM",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ARMAZENAMENTO E TRANSFERÊNCIA DE ÓLEO DIESEL",
+      "equipamento": "Tanques reservatórios de óleo diesel 02",
+      "tag_novo": "LL-CMA-SAO-TAN-04-ARM",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA HIDRÁULICO",
+      "equipamento": "Trocador de calor",
+      "tag_novo": "LL-CMA-SHI-TDC-01-TUB",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA HIDRÁULICO",
+      "equipamento": "Trocador de calor (óleo do motor)",
+      "tag_novo": "LL-CMA-SHI-TDC-03-CAS",
+      "tag_antigo": "LL01-SPP-MCPBB-TDC001",
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA HIDRÁULICO",
+      "equipamento": "Trocador de calor (óleo hidráulico da caixa)",
+      "tag_novo": "LL-CMA-SHI-TDC-04-CAS",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE GOVERNO NÁUTICO",
+      "equipamento": "Unidade hidráulica do leme",
+      "tag_novo": "LL-CMA-SGN-UHI-01-HID",
+      "tag_antigo": "LL01-SHI-UHI01",
+      "componentes_sugeridos": [
+        "Bomba Hidráulica",
+        "Filtro de óleo lubrificante",
+        "Tanque de óleo"
+      ]
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA HIDRÁULICO",
+      "equipamento": "Válvula Reguladora de Pressão",
+      "tag_novo": "LL-CMA-SHI-VAL-01-GLB",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    }
+  ],
+  "malformed_excluidos": [],
+  "ambiguous_excluidos": []
+}

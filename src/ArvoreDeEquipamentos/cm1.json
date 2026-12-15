@@ -1,16 +1,133 @@
 {
   "clean": [
     {
+      "secao": "POPA",
+      "sistema": "SISTEMA DE MOVIMENTAÇÃO",
+      "equipamento": "A-Frame de Ré",
+      "tag_novo": "CM01-PPA-MOV-AFR-01-FIX",
+      "tag_antigo": "CM01-SMC-AFRBB",
+      "componentes_sugeridos": [
+        "Roldana"
+      ]
+    },
+    {
+      "secao": "POPA",
+      "sistema": "SISTEMA DE MOVIMENTAÇÃO",
+      "equipamento": "A-Frame Lateral",
+      "tag_novo": "CM01-PPA-MOV-AFR-02-FIX",
+      "tag_antigo": "CM01-SMC-AFLBB",
+      "componentes_sugeridos": [
+        "Roldana"
+      ]
+    },
+    {
+      "secao": "POPA",
+      "sistema": "SISTEMA DE FUNDEIO",
+      "equipamento": "Âncora BB",
+      "tag_novo": "CM01-PPA-SAN-ANC-01",
+      "tag_antigo": "CM01-SAF-ANCBB",
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "POPA",
+      "sistema": "SISTEMA DE FUNDEIO",
+      "equipamento": "Âncora BE",
+      "tag_novo": "CM01-PPA-SAN-ANC-02",
+      "tag_antigo": "CM01-SAF-ANCBE",
+      "componentes_sugeridos": []
+    },
+    {
       "secao": "CASA DE MÁQUINAS",
-      "sistema": "AR COMPRIMIDO",
-      "equipamento": "Compressor de ar",
-      "tag_novo": "CM01-CMA-ACO-CMP-03-PNE",
+      "sistema": "SISTEMA DE ARMAZENAMENTO E TRANSFERÊNCIA DE ÁGUA",
+      "equipamento": "Boiler chuveiros",
+      "tag_novo": "CM01-CMA-SAA-BLR-01-AQC",
       "tag_antigo": null,
       "componentes_sugeridos": [
-        "Cilindro 1",
-        "Correia",
-        "Elemento Filtrante",
-        "Filtro de Ar",
+        "Termostato",
+        "Válvula esfera"
+      ]
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ESGOTO E LASTRO",
+      "equipamento": "Bomba de Esgote Porão 1",
+      "tag_novo": "CM01-CMA-SEL-BES-01-CTG",
+      "tag_antigo": "CM01-SEL-BEP01",
+      "componentes_sugeridos": [
+        "Motor elétrico"
+      ]
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ESGOTO E LASTRO",
+      "equipamento": "Bomba de Esgote Porão 2",
+      "tag_novo": "CM01-CMA-SEL-BES-02-CTG",
+      "tag_antigo": null,
+      "componentes_sugeridos": [
+        "Motor elétrico"
+      ]
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA AUXILIAR",
+      "equipamento": "Bomba de Esgoto sanitário",
+      "tag_novo": "CM01-CMA-SAX-BOM-01-CTG",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE SALVAGUARDA",
+      "equipamento": "Bomba de incêndio 1",
+      "tag_novo": "CM01-CMA-SSG-BOM-02-CTG",
+      "tag_antigo": null,
+      "componentes_sugeridos": [
+        "Motor elétrico"
+      ]
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE SALVAGUARDA",
+      "equipamento": "Bomba de incêndio 2",
+      "tag_novo": "CM01-CMA-SSG-BOM-03-CTG",
+      "tag_antigo": null,
+      "componentes_sugeridos": [
+        "Motor elétrico"
+      ]
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE GOVERNO NÁUTICO",
+      "equipamento": "Bomba Leme 1",
+      "tag_novo": "CM01-CMA-SGN-BHL-01-HID",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE GOVERNO NÁUTICO",
+      "equipamento": "Bomba Leme 2",
+      "tag_novo": "CM01-CMA-SGN-BHL-02-HID",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ARMAZENAMENTO E TRANSFERÊNCIA DE ÁGUA",
+      "equipamento": "Bomba transferencia água doce 1",
+      "tag_novo": "CM01-CMA-SAA-BAD-01-CTG",
+      "tag_antigo": "CM01-SEL-BTABB",
+      "componentes_sugeridos": [
+        "Motor elétrico"
+      ]
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ARMAZENAMENTO E TRANSFERÊNCIA DE ÁGUA",
+      "equipamento": "Bomba transferencia água doce 2",
+      "tag_novo": "CM01-CMA-SAA-BAD-02-CTG",
+      "tag_antigo": null,
+      "componentes_sugeridos": [
         "Motor elétrico"
       ]
     },
@@ -18,62 +135,560 @@
       "secao": "CASA DE MÁQUINAS",
       "sistema": "SISTEMA DE ARMAZENAMENTO E TRANSFERÊNCIA DE ÓLEO DIESEL",
       "equipamento": "Bomba transferência do diesel",
-      "tag_novo": "CM01-CMA-SAO-SAO-02",
+      "tag_novo": "CM01-CMA-SAO-BTD-01-CTG",
       "tag_antigo": null,
+      "componentes_sugeridos": [
+        "Motor elétrico"
+      ]
+    },
+    {
+      "secao": "CASARIA",
+      "sistema": "SISTEMA DE NAVEGAÇÃO",
+      "equipamento": "Bússola giroscópica",
+      "tag_novo": "CM01-CSA-SNV-BUS-01-GIR",
+      "tag_antigo": "CM01-SNN-BUGBB",
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASARIA",
+      "sistema": "SISTEMA DE NAVEGAÇÃO",
+      "equipamento": "Bússola magnética",
+      "tag_novo": "CM01-CSA-SNV-BUS-02-MAG",
+      "tag_antigo": "CM01-SNN-BUMBB",
       "componentes_sugeridos": []
     },
     {
       "secao": "CASA DE MÁQUINAS",
-      "sistema": "SISTEMA DE ESGOTO E LASTRO",
-      "equipamento": "Separadora água e óleo",
-      "tag_novo": "CM01-CMA-SEL-SAO-02",
+      "sistema": "SISTEMA DE PROPULSÃO",
+      "equipamento": "Caixa redutora BB - MCP",
+      "tag_novo": "CM01-CMA-SPP-CRE-01-HID",
+      "tag_antigo": "CM01-SPP-CREBB",
+      "componentes_sugeridos": [
+        "Filtro Hidráulico"
+      ]
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE PROPULSÃO",
+      "equipamento": "Caixa redutora BB - TWIN DISC",
+      "tag_novo": "CM01-CMA-SPP-CRE-02-HID",
+      "tag_antigo": "CM01-SPP-CREBE",
+      "componentes_sugeridos": [
+        "Filtro Hidráulico"
+      ]
+    },
+    {
+      "secao": "PROA",
+      "sistema": "SISTEMA DE FUNDEIO",
+      "equipamento": "Caixa Redutora do Molinete",
+      "tag_novo": "CM01-PRA-SAN-CRE-02-HID",
       "tag_antigo": null,
       "componentes_sugeridos": []
     },
     {
+      "secao": "CASARIA",
+      "sistema": "SISTEMA DE NAVEGAÇÃO",
+      "equipamento": "Carregador de baterias dos equipamentos de navegação",
+      "tag_novo": "CM01-CSA-SNV-CBT-01-ELT",
+      "tag_antigo": "CM01-SNN-CBT01",
+      "componentes_sugeridos": []
+    },
+    {
       "secao": "CASA DE MÁQUINAS",
-      "sistema": "SISTEMA DE ÓLEO COMBUSTÍVEL",
-      "equipamento": "Separadora Centrífuga de Óleo Diesel",
-      "tag_novo": "CM01-CMA-SOC-SOC-01",
-      "tag_antigo": null,
+      "sistema": "SISTEMA ELÉTRICO",
+      "equipamento": "Carregador flutuante de baterias 1",
+      "tag_novo": "CM01-CMA-SEE-CBT-02-ELT",
+      "tag_antigo": "CM01-SEE-CBTBB",
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA ELÉTRICO",
+      "equipamento": "Carregador flutuante de baterias 2",
+      "tag_novo": "CM01-CMA-SEE-CBT-03-ELT",
+      "tag_antigo": "CM01-SEE-CBTBE",
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE MOVIMENTAÇÃO",
+      "equipamento": "Central hidráulica do Guincho de Pesca e Oceanográfico - NAVALSUL",
+      "tag_novo": "CM01-CMA-MOV-UHD-01-HID",
+      "tag_antigo": "CM01-SHI-UEH01",
+      "componentes_sugeridos": [
+        "Bomba Hidráulica",
+        "Motor elétrico",
+        "Tanque de óleo"
+      ]
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE GOVERNO NÁUTICO",
+      "equipamento": "Central hidráulica do Leme - Dtecto",
+      "tag_novo": "CM01-CMA-SGN-UHD-03-HID",
+      "tag_antigo": "CM01-SHI-UEH03",
       "componentes_sugeridos": []
     },
     {
       "secao": "CASA DE MÁQUINAS",
       "sistema": "SISTEMA DE MOVIMENTAÇÃO",
       "equipamento": "Central hidráulica Munck e Guincho da âncora - NAVALSUL",
-      "tag_novo": "CM01-CMA-MOV-UHD-01",
-      "tag_antigo": null,
+      "tag_novo": "CM01-CMA-MOV-UHD-02-HID",
+      "tag_antigo": "CM01-SHI-UEH02",
       "componentes_sugeridos": [
         "Bomba Hidráulica",
-        "Tanque de óleo"
+        "Motor elétrico",
+        "Tanque de óleo",
+        "Visor de nível"
       ]
     },
     {
       "secao": "CASA DE MÁQUINAS",
-      "sistema": "SISTEMA DE MOVIMENTAÇÃO",
-      "equipamento": "Central hidráulica do Guincho de Pesca e Oceanográfico - NAVALSUL",
-      "tag_novo": "CM01-CMA-MOV-UHD-02",
-      "tag_antigo": null,
+      "sistema": "AR COMPRIMIDO",
+      "equipamento": "Compressor de ar",
+      "tag_novo": "CM01-CMA-ACO-CMP-01-PNE",
+      "tag_antigo": "CM01-SAA-CDA01",
       "componentes_sugeridos": [
-        "Bomba Hidráulica",
-        "Tanque de óleo"
+        "Biela",
+        "Cabeçote",
+        "Cilindro 1",
+        "Filtro de Ar",
+        "Motor elétrico",
+        "Pistão",
+        "Virabrequim"
       ]
     },
     {
+      "secao": "CONVÉS",
+      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
+      "equipamento": "Condicionador de Ar 16",
+      "tag_novo": "CM01-CVS-SDC-CAC-16-SPL",
+      "tag_antigo": null,
+      "componentes_sugeridos": [
+        "Condensadora 01",
+        "Evaporadora 01"
+      ]
+    },
+    {
+      "secao": "CONVÉS",
+      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
+      "equipamento": "Condicionador de Ar 17",
+      "tag_novo": "CM01-CVS-SDC-CAC-17-SPL",
+      "tag_antigo": null,
+      "componentes_sugeridos": [
+        "Condensadora 01",
+        "Evaporadora 01"
+      ]
+    },
+    {
+      "secao": "CONVÉS",
+      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
+      "equipamento": "Condicionador de Ar 18",
+      "tag_novo": "CM01-CVS-SDC-CAC-18-SPL",
+      "tag_antigo": null,
+      "componentes_sugeridos": [
+        "Condensadora 01",
+        "Evaporadora 01"
+      ]
+    },
+    {
+      "secao": "CONVÉS",
+      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
+      "equipamento": "Condicionador de Ar 19",
+      "tag_novo": "CM01-CVS-SDC-CAC-19-SPL",
+      "tag_antigo": null,
+      "componentes_sugeridos": [
+        "Condensadora 01",
+        "Evaporadora 01"
+      ]
+    },
+    {
+      "secao": "CONVÉS",
+      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
+      "equipamento": "Condicionador de Ar 20",
+      "tag_novo": "CM01-CVS-SDC-CAC-20-SPL",
+      "tag_antigo": null,
+      "componentes_sugeridos": [
+        "Condensadora 01",
+        "Evaporadora 01"
+      ]
+    },
+    {
+      "secao": "CONVÉS",
+      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
+      "equipamento": "Condicionador de Ar acústica",
+      "tag_novo": "CM01-CVS-SDC-CAC-13-SPL",
+      "tag_antigo": "CM01-ACO-SAC01-ARC001",
+      "componentes_sugeridos": [
+        "Condensadora 13",
+        "Evaporadora 13"
+      ]
+    },
+    {
+      "secao": "CONVÉS",
+      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
+      "equipamento": "Condicionador de Ar camarote 1",
+      "tag_novo": "CM01-CVS-SDC-CAC-01-SPL",
+      "tag_antigo": null,
+      "componentes_sugeridos": [
+        "Condensadora 01",
+        "Evaporadora 01"
+      ]
+    },
+    {
+      "secao": "CONVÉS",
+      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
+      "equipamento": "Condicionador de Ar camarote 10",
+      "tag_novo": "CM01-CVS-SDC-CAC-10-SPL",
+      "tag_antigo": null,
+      "componentes_sugeridos": [
+        "Condensadora 01",
+        "Evaporadora 01"
+      ]
+    },
+    {
+      "secao": "CONVÉS",
+      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
+      "equipamento": "Condicionador de Ar camarote 2",
+      "tag_novo": "CM01-CVS-SDC-CAC-02-SPL",
+      "tag_antigo": null,
+      "componentes_sugeridos": [
+        "Condensadora 01",
+        "Evaporadora 01"
+      ]
+    },
+    {
+      "secao": "CONVÉS",
+      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
+      "equipamento": "Condicionador de Ar camarote 3",
+      "tag_novo": "CM01-CVS-SDC-CAC-03-SPL",
+      "tag_antigo": null,
+      "componentes_sugeridos": [
+        "Condensadora 01",
+        "Evaporadora 01"
+      ]
+    },
+    {
+      "secao": "CONVÉS",
+      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
+      "equipamento": "Condicionador de Ar camarote 4",
+      "tag_novo": "CM01-CVS-SDC-CAC-04-SPL",
+      "tag_antigo": null,
+      "componentes_sugeridos": [
+        "Condensadora 01",
+        "Evaporadora 01"
+      ]
+    },
+    {
+      "secao": "CONVÉS",
+      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
+      "equipamento": "Condicionador de Ar camarote 5",
+      "tag_novo": "CM01-CVS-SDC-CAC-05-SPL",
+      "tag_antigo": null,
+      "componentes_sugeridos": [
+        "Condensadora 01",
+        "Evaporadora 01"
+      ]
+    },
+    {
+      "secao": "CONVÉS",
+      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
+      "equipamento": "Condicionador de Ar camarote 6",
+      "tag_novo": "CM01-CVS-SDC-CAC-06-SPL",
+      "tag_antigo": "CM01-ACO-CAM06-ARC001",
+      "componentes_sugeridos": [
+        "Condensadora 01",
+        "Evaporadora 01"
+      ]
+    },
+    {
+      "secao": "CONVÉS",
+      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
+      "equipamento": "Condicionador de Ar camarote 7",
+      "tag_novo": "CM01-CVS-SDC-CAC-07-SPL",
+      "tag_antigo": null,
+      "componentes_sugeridos": [
+        "Condensadora 01",
+        "Evaporadora 01"
+      ]
+    },
+    {
+      "secao": "CONVÉS",
+      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
+      "equipamento": "Condicionador de Ar camarote 8",
+      "tag_novo": "CM01-CVS-SDC-CAC-08-SPL",
+      "tag_antigo": null,
+      "componentes_sugeridos": [
+        "Condensadora 01",
+        "Evaporadora 01"
+      ]
+    },
+    {
+      "secao": "CONVÉS",
+      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
+      "equipamento": "Condicionador de Ar camarote 9",
+      "tag_novo": "CM01-CVS-SDC-CAC-09-SPL",
+      "tag_antigo": null,
+      "componentes_sugeridos": [
+        "Condensadora 01",
+        "Evaporadora 01"
+      ]
+    },
+    {
+      "secao": "CONVÉS",
+      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
+      "equipamento": "Condicionador de Ar cozinha",
+      "tag_novo": "CM01-CVS-SDC-CAC-14-SPL",
+      "tag_antigo": null,
+      "componentes_sugeridos": [
+        "Condensadora 01",
+        "Evaporadora 01"
+      ]
+    },
+    {
+      "secao": "CONVÉS",
+      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
+      "equipamento": "Condicionador de Ar laboratório 1",
+      "tag_novo": "CM01-CVS-SDC-CAC-11-SPL",
+      "tag_antigo": null,
+      "componentes_sugeridos": [
+        "Condensadora 01",
+        "Evaporadora 01"
+      ]
+    },
+    {
+      "secao": "CONVÉS",
+      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
+      "equipamento": "Condicionador de Ar laboratório 2",
+      "tag_novo": "CM01-CVS-SDC-CAC-12-SPL",
+      "tag_antigo": null,
+      "componentes_sugeridos": [
+        "Condensadora 01",
+        "Evaporadora 01"
+      ]
+    },
+    {
+      "secao": "CONVÉS",
+      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
+      "equipamento": "Condicionador de Ar sala Professor",
+      "tag_novo": "CM01-CVS-SDC-CAC-15-SPL",
+      "tag_antigo": null,
+      "componentes_sugeridos": [
+        "Condensadora 01",
+        "Evaporadora 01"
+      ]
+    },
+    {
+      "secao": "CASARIA",
+      "sistema": "SISTEMA DE NAVEGAÇÃO",
+      "equipamento": "Ecossonda - Fish finder",
+      "tag_novo": "CM01-CSA-SNV-ECS-01-ELT",
+      "tag_antigo": "CM01-SNN-ECSBB",
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASARIA",
+      "sistema": "SISTEMA DE NAVEGAÇÃO",
+      "equipamento": "Estação meteorológica",
+      "tag_novo": "CM01-CSA-SNV-EMT-01-ELT",
+      "tag_antigo": "CM01-SNN-EMT01",
+      "componentes_sugeridos": []
+    },
+    {
       "secao": "CASA DE MÁQUINAS",
-      "sistema": "SISTEMA DE ARMAZENAMENTO E TRANSFERÊNCIA DE ÓLEO DIESEL",
-      "equipamento": "Tanque de Serviço do Combustível",
-      "tag_novo": "CM01-CMA-SAO-TSC-01",
+      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
+      "equipamento": "Exaustor 01",
+      "tag_novo": "CM01-CMA-SDC-EXA-01-AXL",
       "tag_antigo": null,
       "componentes_sugeridos": []
     },
     {
       "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
+      "equipamento": "Exaustor 02",
+      "tag_novo": "CM01-CMA-SDC-EXA-02-AXL",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
+      "equipamento": "Exaustor 03",
+      "tag_novo": "CM01-CMA-SDC-EXA-03-AXL",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASARIA",
+      "sistema": "SISTEMA DE NAVEGAÇÃO",
+      "equipamento": "GPS com plotter de cartas eletrônicas",
+      "tag_novo": "CM01-CSA-SNV-GPS-02-ELT",
+      "tag_antigo": "CM01-SNN-GPSBB",
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "POPA",
+      "sistema": "SISTEMA DE MOVIMENTAÇÃO",
+      "equipamento": "Guincho de Espinhel",
+      "tag_novo": "CM01-PPA-MOV-GES-02-HID",
+      "tag_antigo": "CM01-SMC-GESBE",
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "POPA",
+      "sistema": "SISTEMA DE MOVIMENTAÇÃO",
+      "equipamento": "Guincho de Espinhel - N1FLW-H-600-10.00)",
+      "tag_novo": "CM01-PPA-MOV-GES-01-HID",
+      "tag_antigo": "CM01-SMC-GESBB",
+      "componentes_sugeridos": [
+        "Bloco de comando",
+        "Cabo de aço",
+        "Roldana"
+      ]
+    },
+    {
+      "secao": "POPA",
+      "sistema": "SISTEMA DE MOVIMENTAÇÃO",
+      "equipamento": "Guincho de pesca BB",
+      "tag_novo": "CM01-PPA-MOV-GBB-01-HID",
+      "tag_antigo": "CM01-SMC-GPEBB",
+      "componentes_sugeridos": [
+        "Roldana"
+      ]
+    },
+    {
+      "secao": "POPA",
+      "sistema": "SISTEMA DE MOVIMENTAÇÃO",
+      "equipamento": "Guincho de pesca N1GRD-H2.000-80",
+      "tag_novo": "CM01-PPA-MOV-GBE-01-HID",
+      "tag_antigo": "CM01-SMC-GPEBE",
+      "componentes_sugeridos": [
+        "Roldana"
+      ]
+    },
+    {
+      "secao": "PROA",
+      "sistema": "SISTEMA DE FUNDEIO",
+      "equipamento": "Guincho molinete",
+      "tag_novo": "CM01-PRA-SAN-GMO-01-HID",
+      "tag_antigo": null,
+      "componentes_sugeridos": [
+        "Bloco de comando",
+        "Corrente",
+        "Freio"
+      ]
+    },
+    {
+      "secao": "PROA",
+      "sistema": "SISTEMA DE MOVIMENTAÇÃO",
+      "equipamento": "Guincho Oceanografico",
+      "tag_novo": "CM01-PRA-MOV-GOC-01-HID",
+      "tag_antigo": "CM01-SMC-GOCBB",
+      "componentes_sugeridos": [
+        "Bloco de comando",
+        "Cabo de aço",
+        "Roldana"
+      ]
+    },
+    {
+      "secao": "POPA",
+      "sistema": "SISTEMA DE MOVIMENTAÇÃO",
+      "equipamento": "Guindaste Naval - MUNCK",
+      "tag_novo": "CM01-PPA-MOV-GMU-01-HID",
+      "tag_antigo": "CM01-SMC-GTCBB",
+      "componentes_sugeridos": [
+        "Bloco de comando",
+        "Cabo de aço",
+        "Cilindro hidráulico",
+        "Lança articulada",
+        "Motor hidráulico do giro",
+        "Tanque hidráulico"
+      ]
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE PROPULSÃO",
+      "equipamento": "Hélice BB",
+      "tag_novo": "CM01-CMA-SPP-HEL-01-PSF",
+      "tag_antigo": "CM01-SPP-HELBB",
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE PROPULSÃO",
+      "equipamento": "Hélice BE",
+      "tag_novo": "CM01-CMA-SPP-HEL-02-FIX",
+      "tag_antigo": "CM01-SPP-HELBE",
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASARIA",
+      "sistema": "SISTEMA DE NAVEGAÇÃO",
+      "equipamento": "Hodômetro - Doppler Speed Log",
+      "tag_novo": "CM01-CSA-SNV-HDM-01-ELT",
+      "tag_antigo": "CM01-SNN-HDMBB",
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "POPA",
+      "sistema": "SISTEMA DE GOVERNO NÁUTICO",
+      "equipamento": "Leme BB",
+      "tag_novo": "CM01-PPA-SGN-LEM-01-CNV",
+      "tag_antigo": "CM01-SGN-LEMBB",
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "POPA",
+      "sistema": "SISTEMA DE GOVERNO NÁUTICO",
+      "equipamento": "Leme BE",
+      "tag_novo": "CM01-PPA-SGN-LEM-02-CNV",
+      "tag_antigo": "CM01-SGN-LEMBE",
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA ELÉTRICO",
+      "equipamento": "Motor de Combustão Auxiliar BB/BE - John Deere - FM 85",
+      "tag_novo": "CM01-CMA-SEE-MTA-03-CMB",
+      "tag_antigo": "CM01-SEE-MCABB",
+      "componentes_sugeridos": [
+        "Bateria 1",
+        "Bateria 2",
+        "Bateria 3",
+        "Bateria 4",
+        "Bateria 5",
+        "Bateria 6",
+        "Correia de transmissão",
+        "Cárter",
+        "Filtro de combustível",
+        "Filtro de lubrificante"
+      ]
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA ELÉTRICO",
+      "equipamento": "Motor de Combustão Auxiliar BB/BE - John Deere - FM 85",
+      "tag_novo": "CM01-CMA-SEE-MTA-04-CMB",
+      "tag_antigo": "CM01-SEE-MCABE",
+      "componentes_sugeridos": [
+        "Bateria 1",
+        "Bateria 2",
+        "Bateria 3",
+        "Bateria 4",
+        "Bateria 5",
+        "Bateria 6",
+        "Correia de transmissão",
+        "Cárter",
+        "Filtro de combustível",
+        "Filtro de lubrificante"
+      ]
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
       "sistema": "SISTEMA DE PROPULSÃO",
       "equipamento": "Motor de Combustão Principal BB/BE - SCÂNIA - DI 13",
-      "tag_novo": "CM01-CMA-SPP-MTP-02-CMB",
-      "tag_antigo": null,
+      "tag_novo": "CM01-CMA-SPP-MTA-02-CMB",
+      "tag_antigo": "CM01-SPP-MCPBE",
       "componentes_sugeridos": [
         "Bateria 1",
         "Bateria 2",
@@ -92,7 +707,7 @@
       "sistema": "SISTEMA DE PROPULSÃO",
       "equipamento": "Motor de Combustão Principal BB/BE - SCÂNIA - DI 13",
       "tag_novo": "CM01-CMA-SPP-MTP-01-CMB",
-      "tag_antigo": null,
+      "tag_antigo": "CM01-SPP-MCPBB",
       "componentes_sugeridos": [
         "Bateria 1",
         "Bateria 2",
@@ -108,642 +723,415 @@
     },
     {
       "secao": "CASA DE MÁQUINAS",
-      "sistema": "SISTEMA DE PROPULSÃO",
-      "equipamento": "Motor de Combustão Auxiliar BB/BE - John Deere - FM 85",
-      "tag_novo": "CM01-CMA-SPP-MTA-03-CMB",
-      "tag_antigo": null,
-      "componentes_sugeridos": [
-        "Bateria 1",
-        "Bateria 2",
-        "Bateria 3",
-        "Bateria 4",
-        "Bateria 5",
-        "Bateria 6",
-        "Correia de transmissão",
-        "Cárter",
-        "Filtro de combustível",
-        "Filtro de lubrificante"
-      ]
-    },
-    {
-      "secao": "CASA DE MÁQUINAS",
-      "sistema": "SISTEMA DE PROPULSÃO",
-      "equipamento": "Motor de Combustão Auxiliar BB/BE - John Deere - FM 85",
-      "tag_novo": "CM01-CMA-SPP-MTA-04-CMB",
-      "tag_antigo": null,
-      "componentes_sugeridos": [
-        "Bateria 1",
-        "Bateria 2",
-        "Bateria 3",
-        "Bateria 4",
-        "Bateria 5",
-        "Bateria 6",
-        "Correia de transmissão",
-        "Cárter",
-        "Filtro de combustível",
-        "Filtro de lubrificante"
-      ]
-    },
-    {
-      "secao": "CASA DE MÁQUINAS",
-      "sistema": "SISTEMA DE PROPULSÃO",
-      "equipamento": "Caixa redutora BB - MCP",
-      "tag_novo": "CM01-CMA-SPP-CRE-04",
-      "tag_antigo": null,
-      "componentes_sugeridos": [
-        "Filtro Hidráulico"
-      ]
-    },
-    {
-      "secao": "CASA DE MÁQUINAS",
-      "sistema": "SISTEMA DE GOVERNO NÁUTICO",
-      "equipamento": "Central hidráulica do Leme - Dtecto",
-      "tag_novo": "CM01-CMA-SGN-UHD-03",
+      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
+      "equipamento": "Motor Elétrico do Exaustor 01",
+      "tag_novo": "CM01-CMA-SDC-MOT-01-ELE",
       "tag_antigo": null,
       "componentes_sugeridos": []
     },
     {
       "secao": "CASA DE MÁQUINAS",
-      "sistema": "SISTEMA DE PROPULSÃO",
-      "equipamento": "Caixa redutora BB - TWIN DISC",
-      "tag_novo": "CM01-CMA-SPP-CRE-05",
+      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
+      "equipamento": "Motor Elétrico do Exaustor 02",
+      "tag_novo": "CM01-CMA-SDC-MOT-02-ELE",
       "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
+      "equipamento": "Motor Elétrico do Exaustor 03",
+      "tag_novo": "CM01-CMA-SDC-MOT-03-ELE",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "PROA",
+      "sistema": "SISTEMA DE FUNDEIO",
+      "equipamento": "Motor elétrico do molinete",
+      "tag_novo": "CM01-PRA-SAN-MOT-04-ELE",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ARMAZENAMENTO E TRANSFERÊNCIA DE ÓLEO DIESEL",
+      "equipamento": "Piano do Diesel",
+      "tag_novo": "CM01-CMA-SAO-PIA-01-MAN",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASARIA",
+      "sistema": "SISTEMA DE NAVEGAÇÃO",
+      "equipamento": "Piloto automático",
+      "tag_novo": "CM01-CSA-SNV-ELT",
+      "tag_antigo": "CM01-SNN-PIABB",
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA ELÉTRICO",
+      "equipamento": "Quadro elétrico auxiliar - luz quando navio nao tem luz",
+      "tag_novo": "CM01-CMA-SEE-QDC-01-ELE",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA ELÉTRICO",
+      "equipamento": "Quadro elétrico carregamento de baterias",
+      "tag_novo": "CM01-CMA-SEE-QDC-02-ELE",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA ELÉTRICO",
+      "equipamento": "Quadro elétrico comando ar",
+      "tag_novo": "CM01-CMA-SEE-QDC-03-ELE",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA ELÉTRICO",
+      "equipamento": "Quadro elétrico comando do munck",
+      "tag_novo": "CM01-CMA-SEE-QDC-04-ELE",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA ELÉTRICO",
+      "equipamento": "Quadro elétrico compressores",
+      "tag_novo": "CM01-CMA-SEE-QDC-05-ELE",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA ELÉTRICO",
+      "equipamento": "Quadro elétrico motores auxiliares (geradores)",
+      "tag_novo": "CM01-CMA-SEE-QDC-06-ELE",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA ELÉTRICO",
+      "equipamento": "Quadro elétrico principal",
+      "tag_novo": "CM01-CMA-SEE-QDC-07-ELE",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASARIA",
+      "sistema": "SISTEMA DE NAVEGAÇÃO",
+      "equipamento": "Radar de Varredura",
+      "tag_novo": "CM01-CSA-SNV-RDR-01-ELT",
+      "tag_antigo": "CM01-SNN-RAVBB",
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ESGOTO E LASTRO",
+      "equipamento": "Separadora água e óleo",
+      "tag_novo": "CM01-CMA-SEL-SAO-01-CTG",
+      "tag_antigo": "CM01-SEL-SAOBB",
       "componentes_sugeridos": [
-        "Filtro Hidráulico"
+        "Bomba",
+        "Coalescedor",
+        "Manômetro",
+        "Motor elétrico",
+        "Pressostato",
+        "Tanque reservatório",
+        "Válvula de esfera",
+        "Válvula de gaveta",
+        "Válvula de gaveta (vazão)"
       ]
     },
     {
       "secao": "CASA DE MÁQUINAS",
-      "sistema": "SISTEMA DE PROPULSÃO",
-      "equipamento": "Caixa redutora BE - TWIN DISC",
-      "tag_novo": "CM01-CMA-SPP-CRE-06",
-      "tag_antigo": null,
-      "componentes_sugeridos": [
-        "Filtro Hidráulico"
-      ]
-    },
-    {
-      "secao": "CONVÉS",
-      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
-      "equipamento": "Condicionador de Ar camarote 1",
-      "tag_novo": "CM01-CVS-SDC-CAC-01",
-      "tag_antigo": null,
-      "componentes_sugeridos": [
-        "Condensadora 01",
-        "Evaporadora 01"
-      ]
-    },
-    {
-      "secao": "CONVÉS",
-      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
-      "equipamento": "Condicionador de Ar camarote 2",
-      "tag_novo": "CM01-CVS-SDC-CAC-02",
-      "tag_antigo": null,
-      "componentes_sugeridos": [
-        "Condensadora 02",
-        "Evaporadora 02"
-      ]
-    },
-    {
-      "secao": "CONVÉS",
-      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
-      "equipamento": "Condicionador de Ar camarote 3",
-      "tag_novo": "CM01-CVS-SDC-CAC-03",
-      "tag_antigo": null,
-      "componentes_sugeridos": [
-        "Condensadora 03",
-        "Evaporadora 03"
-      ]
-    },
-    {
-      "secao": "CONVÉS",
-      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
-      "equipamento": "Condicionador de Ar camarote 4",
-      "tag_novo": "CM01-CVS-SDC-CAC-04",
-      "tag_antigo": null,
-      "componentes_sugeridos": [
-        "Condensadora 04",
-        "Evaporadora 04"
-      ]
-    },
-    {
-      "secao": "CONVÉS",
-      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
-      "equipamento": "Condicionador de Ar camarote 5",
-      "tag_novo": "CM01-CVS-SDC-CAC-05",
-      "tag_antigo": null,
-      "componentes_sugeridos": [
-        "Condensadora 05",
-        "Evaporadora 05"
-      ]
-    },
-    {
-      "secao": "CONVÉS",
-      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
-      "equipamento": "Condicionador de Ar camarote 6",
-      "tag_novo": "CM01-CVS-SDC-CAC-06",
-      "tag_antigo": null,
-      "componentes_sugeridos": [
-        "Condensadora 06",
-        "Evaporadora 06"
-      ]
-    },
-    {
-      "secao": "CONVÉS",
-      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
-      "equipamento": "Condicionador de Ar camarote 7",
-      "tag_novo": "CM01-CVS-SDC-CAC-07",
-      "tag_antigo": null,
-      "componentes_sugeridos": [
-        "Condensadora 07",
-        "Evaporadora 07"
-      ]
-    },
-    {
-      "secao": "CONVÉS",
-      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
-      "equipamento": "Condicionador de Ar camarote 8",
-      "tag_novo": "CM01-CVS-SDC-CAC-08",
-      "tag_antigo": null,
-      "componentes_sugeridos": [
-        "Condensadora 08",
-        "Evaporadora 08"
-      ]
-    },
-    {
-      "secao": "CONVÉS",
-      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
-      "equipamento": "Condicionador de Ar camarote 9",
-      "tag_novo": "CM01-CVS-SDC-CAC-09",
-      "tag_antigo": null,
-      "componentes_sugeridos": [
-        "Condensadora 09",
-        "Evaporadora 09"
-      ]
-    },
-    {
-      "secao": "CONVÉS",
-      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
-      "equipamento": "Condicionador de Ar camarote 10",
-      "tag_novo": "CM01-CVS-SDC-CAC-10",
-      "tag_antigo": null,
-      "componentes_sugeridos": [
-        "Condensadora 10",
-        "Evaporadora 10"
-      ]
-    },
-    {
-      "secao": "CONVÉS",
-      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
-      "equipamento": "Condicionador de Ar laboratório 1",
-      "tag_novo": "CM01-CVS-SDC-CAC-11",
-      "tag_antigo": null,
-      "componentes_sugeridos": [
-        "Condensadora 11",
-        "Evaporadora 11"
-      ]
-    },
-    {
-      "secao": "CONVÉS",
-      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
-      "equipamento": "Condicionador de Ar laboratório 2",
-      "tag_novo": "CM01-CVS-SDC-CAC-12",
-      "tag_antigo": null,
-      "componentes_sugeridos": [
-        "Condensadora 12",
-        "Evaporadora 12"
-      ]
-    },
-    {
-      "secao": "CONVÉS",
-      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
-      "equipamento": "Condicionador de Ar acústica",
-      "tag_novo": "CM01-CVS-SDC-CAC-13",
-      "tag_antigo": null,
-      "componentes_sugeridos": [
-        "Condensadora 13",
-        "Evaporadora 13"
-      ]
-    },
-    {
-      "secao": "CONVÉS",
-      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
-      "equipamento": "Condicionador de Ar cozinha",
-      "tag_novo": "CM01-CVS-SDC-CAC-14",
-      "tag_antigo": null,
-      "componentes_sugeridos": [
-        "Condensadora 14",
-        "Evaporadora 14"
-      ]
-    },
-    {
-      "secao": "CONVÉS",
-      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
-      "equipamento": "Condicionador de Ar sala Professor",
-      "tag_novo": "CM01-CVS-SDC-CAC-15",
-      "tag_antigo": null,
-      "componentes_sugeridos": [
-        "Condensadora 15",
-        "Evaporadora 15"
-      ]
-    },
-    {
-      "secao": "CONVÉS",
-      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
-      "equipamento": "Condicionador de Ar",
-      "tag_novo": "CM01-CVS-SDC-CAC-16",
-      "tag_antigo": null,
-      "componentes_sugeridos": [
-        "Condensadora 16",
-        "Evaporadora 16"
-      ]
-    },
-    {
-      "secao": "CONVÉS",
-      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
-      "equipamento": "Condicionador de Ar",
-      "tag_novo": "CM01-CVS-SDC-CAC-17",
-      "tag_antigo": null,
-      "componentes_sugeridos": [
-        "Condensadora 17",
-        "Evaporadora 17"
-      ]
-    },
-    {
-      "secao": "CONVÉS",
-      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
-      "equipamento": "Condicionador de Ar",
-      "tag_novo": "CM01-CVS-SDC-CAC-18",
-      "tag_antigo": null,
-      "componentes_sugeridos": [
-        "Condensadora 18",
-        "Evaporadora 18"
-      ]
-    },
-    {
-      "secao": "CONVÉS",
-      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
-      "equipamento": "Condicionador de Ar",
-      "tag_novo": "CM01-CVS-SDC-CAC-19",
-      "tag_antigo": null,
-      "componentes_sugeridos": [
-        "Condensadora 19",
-        "Evaporadora 19"
-      ]
-    },
-    {
-      "secao": "CONVÉS",
-      "sistema": "SISTEMA DE CLIMATIZAÇÃO",
-      "equipamento": "Condicionador de Ar",
-      "tag_novo": "CM01-CVS-SDC-CAC-20",
-      "tag_antigo": null,
-      "componentes_sugeridos": [
-        "Condensadora 20",
-        "Evaporadora 20"
-      ]
-    },
-    {
-      "secao": "POPA",
-      "sistema": "SISTEMA DE MOVIMENTAÇÃO",
-      "equipamento": "Guincho de pesca N1GRD-H2.000-80",
-      "tag_novo": "CM01-PPA-MOV-GPE-02",
-      "tag_antigo": null,
+      "sistema": "SISTEMA DE ÓLEO COMBUSTÍVEL",
+      "equipamento": "Separadora Centrífuga de Óleo Diesel",
+      "tag_novo": "CM01-CMA-SOC-SAO-02-CTG",
+      "tag_antigo": "CM01-SPP-SAO01",
       "componentes_sugeridos": []
     },
     {
-      "secao": "POPA",
-      "sistema": "SISTEMA DE MOVIMENTAÇÃO",
-      "equipamento": "Guindaste Naval - MUNCK",
-      "tag_novo": "CM01-PPA-MOV-GMK-01",
-      "tag_antigo": null,
-      "componentes_sugeridos": []
-    },
-    {
-      "secao": "POPA",
-      "sistema": "SISTEMA DE MOVIMENTAÇÃO",
-      "equipamento": "Guincho de Espinhel - N1FLW-H-600-10.00)",
-      "tag_novo": "CM01-PPA-MOV-GES-01",
-      "tag_antigo": null,
+      "secao": "CASARIA",
+      "sistema": "SISTEMA DE NAVEGAÇÃO",
+      "equipamento": "Sonar",
+      "tag_novo": "CM01-CSA-SNV-SON-01-ELT",
+      "tag_antigo": "CM01-SNN-SONBB",
       "componentes_sugeridos": []
     },
     {
       "secao": "POPA",
       "sistema": "SISTEMA DE MOVIMENTAÇÃO",
       "equipamento": "Tambor de rede",
-      "tag_novo": "CM01-PPA-MOV-TRD-01",
+      "tag_novo": "CM01-PPA-MOV-TRD-01-HID",
+      "tag_antigo": "CM01-SMC-TREBB",
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ARMAZENAMENTO E TRANSFERÊNCIA DE ÁGUA",
+      "equipamento": "Tanque Água doce 1",
+      "tag_novo": "CM01-CMA-SAA-TDS-01-ARM",
+      "tag_antigo": null,
+      "componentes_sugeridos": [
+        "Manômetro",
+        "Pressostato",
+        "Válvula esfera",
+        "Válvula globo"
+      ]
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ARMAZENAMENTO E TRANSFERÊNCIA DE ÁGUA",
+      "equipamento": "Tanque Água doce 2",
+      "tag_novo": "CM01-CMA-SAA-TDS-02-ARM",
+      "tag_antigo": null,
+      "componentes_sugeridos": [
+        "Válvula esfera",
+        "Válvula globo"
+      ]
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ARMAZENAMENTO E TRANSFERÊNCIA DE ÁGUA",
+      "equipamento": "Tanque da rede de água salgada",
+      "tag_novo": "CM01-CMA-SAA-TDS-03-ARM",
       "tag_antigo": null,
       "componentes_sugeridos": []
     },
     {
-      "secao": "POPA",
-      "sistema": "SISTEMA DE MOVIMENTAÇÃO",
-      "equipamento": "Guincho de pesca BB",
-      "tag_novo": "CM01-PPA-MOV-GPE-03",
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ARMAZENAMENTO E TRANSFERÊNCIA DE ÁGUA",
+      "equipamento": "Tanque de água doce 1",
+      "tag_novo": "CM01-CMA-SAA-TAN-01-ARM",
       "tag_antigo": null,
       "componentes_sugeridos": []
     },
     {
-      "secao": "POPA",
-      "sistema": "SISTEMA DE MOVIMENTAÇÃO",
-      "equipamento": "Guincho Oceanografico",
-      "tag_novo": "CM01-PPA-MOV-GOC-02",
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ARMAZENAMENTO E TRANSFERÊNCIA DE ÁGUA",
+      "equipamento": "Tanque de água doce 2",
+      "tag_novo": "CM01-CMA-SAA-TAN-02-ARM",
       "tag_antigo": null,
       "componentes_sugeridos": []
     },
     {
-      "secao": "POPA",
-      "sistema": "SISTEMA DE MOVIMENTAÇÃO",
-      "equipamento": "Guincho de Espinhel",
-      "tag_novo": "CM01-PPA-MOV-GES-02",
+      "secao": "PROA",
+      "sistema": "SISTEMA DE ARMAZENAMENTO E TRANSFERÊNCIA DE ÁGUA",
+      "equipamento": "Tanque de água doce 3",
+      "tag_novo": "CM01-PRA-SAA-TAN-03-ARM",
       "tag_antigo": null,
       "componentes_sugeridos": []
     },
     {
-      "secao": "POPA",
-      "sistema": "SISTEMA DE MOVIMENTAÇÃO",
-      "equipamento": "A-Frame Lateral",
-      "tag_novo": "CM01-PPA-MOV-AFR-02",
+      "secao": "PROA",
+      "sistema": "SISTEMA DE ARMAZENAMENTO E TRANSFERÊNCIA DE ÓLEO DIESEL",
+      "equipamento": "Tanque de óleo diesel 1",
+      "tag_novo": "CM01-PRA-SAO-TSC-01-ARM",
       "tag_antigo": null,
       "componentes_sugeridos": []
     },
     {
-      "secao": "POPA",
-      "sistema": "SISTEMA DE MOVIMENTAÇÃO",
-      "equipamento": "A-Frame de Ré",
-      "tag_novo": "CM01-PPA-MOV-AFR-03",
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ARMAZENAMENTO E TRANSFERÊNCIA DE ÓLEO DIESEL",
+      "equipamento": "Tanque de óleo diesel 2",
+      "tag_novo": "CM01-CMA-SAO-TSC-02-ARM",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ARMAZENAMENTO E TRANSFERÊNCIA DE ÓLEO DIESEL",
+      "equipamento": "Tanque de óleo diesel 3",
+      "tag_novo": "CM01-CMA-SAO-TSC-03-ARM",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ARMAZENAMENTO E TRANSFERÊNCIA DE ÓLEO DIESEL",
+      "equipamento": "Tanque de óleo diesel 4",
+      "tag_novo": "CM01-CMA-SAO-TSC-04-ARM",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ARMAZENAMENTO E TRANSFERÊNCIA DE ÓLEO DIESEL",
+      "equipamento": "Tanque de Serviço do Combustível",
+      "tag_novo": "CM01-CMA-SAO-TSC-05-ARM",
+      "tag_antigo": "CM01-SOC-TSC01",
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE SALVAGUARDA",
+      "equipamento": "Válvula corta fogo 1",
+      "tag_novo": "CM01-CMA-SSG-VAL-13-GLB",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE SALVAGUARDA",
+      "equipamento": "Válvula corta fogo 2",
+      "tag_novo": "CM01-CMA-SSG-VAL-14-GLB",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE SALVAGUARDA",
+      "equipamento": "Válvula corta fogo 3",
+      "tag_novo": "CM01-CMA-SSG-VAL-15-GLB",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ESGOTO E LASTRO",
+      "equipamento": "Válvula de esgotamento água salgada 01",
+      "tag_novo": "CM01-CMA-SEL-VAL-16-GAV",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ESGOTO E LASTRO",
+      "equipamento": "Válvula de esgotamento água salgada 02",
+      "tag_novo": "CM01-CMA-SEL-VAL-17-GAV",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ESGOTO E LASTRO",
+      "equipamento": "Válvula de esgotamento água salgada 03",
+      "tag_novo": "CM01-CMA-SEL-VAL-18-GAV",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ESGOTO E LASTRO",
+      "equipamento": "Válvula de esgotamento água salgada 04",
+      "tag_novo": "CM01-CMA-SEL-VAL-19-GAV",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ARMAZENAMENTO E TRANSFERÊNCIA DE ÓLEO DIESEL",
+      "equipamento": "Válvula Diesel 01",
+      "tag_novo": "CM01-CMA-SAO-VAL-01-GAV",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ARMAZENAMENTO E TRANSFERÊNCIA DE ÓLEO DIESEL",
+      "equipamento": "Válvula Diesel 02",
+      "tag_novo": "CM01-CMA-SAO-VAL-02-GAV",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ARMAZENAMENTO E TRANSFERÊNCIA DE ÓLEO DIESEL",
+      "equipamento": "Válvula Diesel 03",
+      "tag_novo": "CM01-CMA-SAO-VAL-03-GAV",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ARMAZENAMENTO E TRANSFERÊNCIA DE ÓLEO DIESEL",
+      "equipamento": "Válvula Diesel 04",
+      "tag_novo": "CM01-CMA-SAO-VAL-04-GAV",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ARMAZENAMENTO E TRANSFERÊNCIA DE ÓLEO DIESEL",
+      "equipamento": "Válvula Diesel 05",
+      "tag_novo": "CM01-CMA-SAO-VAL-05-GAV",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ARMAZENAMENTO E TRANSFERÊNCIA DE ÓLEO DIESEL",
+      "equipamento": "Válvula Diesel 06",
+      "tag_novo": "CM01-CMA-SAO-VAL-06-GAV",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ARMAZENAMENTO E TRANSFERÊNCIA DE ÓLEO DIESEL",
+      "equipamento": "Válvula Diesel 07",
+      "tag_novo": "CM01-CMA-SAO-VAL-07-GAV",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ARMAZENAMENTO E TRANSFERÊNCIA DE ÓLEO DIESEL",
+      "equipamento": "Válvula Diesel 08",
+      "tag_novo": "CM01-CMA-SAO-VAL-08-GAV",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ARMAZENAMENTO E TRANSFERÊNCIA DE ÓLEO DIESEL",
+      "equipamento": "Válvula Diesel 09",
+      "tag_novo": "CM01-CMA-SAO-VAL-09-GAV",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ARMAZENAMENTO E TRANSFERÊNCIA DE ÓLEO DIESEL",
+      "equipamento": "Válvula Diesel 10",
+      "tag_novo": "CM01-CMA-SAO-VAL-10-GAV",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ARMAZENAMENTO E TRANSFERÊNCIA DE ÓLEO DIESEL",
+      "equipamento": "Válvula Diesel 11",
+      "tag_novo": "CM01-CMA-SAO-VAL-11-GAV",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ARMAZENAMENTO E TRANSFERÊNCIA DE ÓLEO DIESEL",
+      "equipamento": "Válvula Diesel 12",
+      "tag_novo": "CM01-CMA-SAO-VAL-12-GAV",
+      "tag_antigo": null,
+      "componentes_sugeridos": []
+    },
+    {
+      "secao": "CASA DE MÁQUINAS",
+      "sistema": "SISTEMA DE ARMAZENAMENTO E TRANSFERÊNCIA DE ÁGUA",
+      "equipamento": "Vaso de Pressão Água Salgada",
+      "tag_novo": "CM01-CMA-SAA-VAS-01-ARM",
       "tag_antigo": null,
       "componentes_sugeridos": []
     }
   ],
-  "ambiguous_excluidos": [],
-  "malformed_excluidos": [
-    {
-      "equipamento": "Bolier Água doce 1",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Bolier Água doce 2",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Boiler Água Salgada",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Boiler chuveiros",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Tanque de água doce 1",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Tanque de água doce 2",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Válvula Diesel 01",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Válvula Diesel 02",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Válvula Diesel 03",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Válvula Diesel 04",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Válvula Diesel 05",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Válvula Diesel 06",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Válvula Diesel 07",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Válvula Diesel 08",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Válvula Diesel 09",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Válvula Diesel 10",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Válvula Diesel 11",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Válvula Diesel 12",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Válvula de esgotamento água salgada 01",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Válvula de esgotamento água salgada 02",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Válvula de esgotamento água salgada 03",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Válvula de esgotamento água salgada 04",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Tanque de óleo diesel 2",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Tanque de óleo diesel 3",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Tanque de óleo diesel 4",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Exaustor 01",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Exaustor 02",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Exaustor 03",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Motor Elétrico do Exaustor 01",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Motor Elétrico do Exaustor 02",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Motor Elétrico do Exaustor 03",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Bomba transferencia água doce 1",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Bomba transferencia água doce 2",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Separador de Água e Óleo",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Pressurizador da rede de água salgada",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Bomba de Esgote Porão 1",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Bomba de Esgote Porão 2",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Bomba de Esgoto sanitário",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Leme BB",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Leme BE",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Bomba Leme 1",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Bomba Leme 2",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Hélice BB",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Hélice BE",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Bomba de incêndio 1",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Bomba de incêndio 2",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Válvula corta fogo 1",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Válvula corta fogo 2",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Válvula corta fogo 3",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Carregador flutuante de baterias 1",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Carregador flutuante de baterias 2",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Âncora BB",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Âncora BE",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Molinete",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Motor elétrico do molinete",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Tanque de água doce 3",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Tanque de óleo diesel 1",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Bússola giroscópica",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Bússola magnética",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Carregador de baterias dos equipamentos de navegação",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Ecossonda - Fish finder",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Estação meteorológica",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "GPS com plotter de cartas eletrônicas",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Hodômetro - Doppler Speed Log",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Piloto automático",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Radar de Varredura",
-      "tag_antigo": null
-    },
-    {
-      "equipamento": "Sonar",
-      "tag_antigo": null
-    }
-  ]
+  "malformed_excluidos": [],
+  "ambiguous_excluidos": []
 }

@@ -10,10 +10,11 @@ use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 
 /**
- * Ferramenta local (dev only) pra migrar os tags de equipamento pra nova
+ * Ferramenta (dev only) pra migrar os tags de equipamento pra nova
  * árvore de classificação (ISO 14224, estudo do estagiário) -- uma linha
- * do manifesto de cada vez, confirmada à mão. Um manifesto por embarcação
- * (ver src/ArvoreDeEquipamentos, gerado a partir da planilha).
+ * do manifesto de cada vez, confirmada à mão. Um manifesto por embarcação,
+ * em src/ArvoreDeEquipamentos (versionado no git, então chega na VPS com o
+ * deploy), gerado a partir da planilha por gerar_manifestos.py.
  *
  * Não é uma tela do dia a dia do sistema: fica de fora da navegação, só
  * acessível por quem sabe a URL. Depois que a migração acabar (e for
@@ -21,11 +22,20 @@ use Inertia\Inertia;
  */
 class EquipmentTagMigrationController extends Controller
 {
-    /** Embarcação (tag) => arquivo do manifesto em storage/app/private/equipment-tag-migration/. */
+    /** Embarcação (tag) => arquivo do manifesto em src/ArvoreDeEquipamentos/. */
     private const MANIFESTS = [
         'AS' => 'atlantico-sul.json',
         'CM1' => 'cm1.json',
+        'LL' => 'larus.json',
     ];
+
+    private function manifesto(string $vesselTag): array
+    {
+        $caminho = base_path('src/ArvoreDeEquipamentos/' . self::MANIFESTS[$vesselTag]);
+        abort_unless(is_file($caminho), 404, 'Manifesto não encontrado: rode src/ArvoreDeEquipamentos/gerar_manifestos.py.');
+
+        return json_decode(file_get_contents($caminho), true);
+    }
 
     private function authorize_(): void
     {
@@ -48,8 +58,8 @@ class EquipmentTagMigrationController extends Controller
             abort(404, "Sem manifesto de migração pra embarcação \"{$vessel}\".");
         }
 
-        $disk = Storage::disk('local');
-        $manifest = json_decode($disk->get('equipment-tag-migration/' . self::MANIFESTS[$vessel]), true);
+        $disk = Storage::disk('local'); // só as linhas "deixadas de lado" ficam aqui (por ambiente)
+        $manifest = $this->manifesto($vessel);
         $ignoradosPath = $this->ignoradosPath($vessel);
         $ignorados = $disk->exists($ignoradosPath)
             ? json_decode($disk->get($ignoradosPath), true)

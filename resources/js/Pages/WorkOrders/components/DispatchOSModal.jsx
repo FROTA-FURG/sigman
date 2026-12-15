@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { router } from '@inertiajs/react';
 import BrDateInput from '@/Components/BrDateInput';
 import { proximaData, temIntervalo } from './InactivateOSModal';
+import ResultadoReprogramacao from './ResultadoReprogramacao';
 
 /*
  * Disparo da OS. Se a checagem do estagiário não está aprovada, avisa:
@@ -16,16 +17,17 @@ import { proximaData, temIntervalo } from './InactivateOSModal';
 
 const amanha = () => { const d = new Date(); d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10); };
 const br = (d) => d.toLocaleDateString('pt-BR');
-export default function DispatchOSModal({ isOpen, onClose, os, onConfirm, erro }) {
+export default function DispatchOSModal({ isOpen, onClose, os, onConfirm, erro, onAbrirOs }) {
     const [justificativa, setJustificativa] = useState('');
     const [agendando, setAgendando] = useState(false); // painel "Agendar" da atrasada
     const [modo, setModo] = useState('periodicidade');
     const [novaData, setNovaData] = useState('');
     const [errosAgenda, setErrosAgenda] = useState({});
     const [enviando, setEnviando] = useState(false);
+    const [resultado, setResultado] = useState(null); // depois de reagendar: qual OS nasceu
     useEffect(() => {
         if (!isOpen) return;
-        setJustificativa(''); setAgendando(false); setNovaData(''); setErrosAgenda({});
+        setJustificativa(''); setAgendando(false); setNovaData(''); setErrosAgenda({}); setResultado(null);
         setModo(temIntervalo(os?.periodicity) ? 'periodicidade' : 'nova_data');
     }, [isOpen, os?.id]);
 
@@ -67,10 +69,27 @@ export default function DispatchOSModal({ isOpen, onClose, os, onConfirm, erro }
             preserveScroll: true,
             onStart: () => setEnviando(true),
             onFinish: () => setEnviando(false),
-            onSuccess: () => onClose(),
+            onSuccess: (pagina) => {
+                const r = pagina.props.flash?.reprogramacao;
+                r ? setResultado(r) : onClose();
+            },
             onError: (e) => setErrosAgenda(e),
         });
     };
+
+    // Reagendou a atrasada: mostra qual OS nasceu (e oferece abrir).
+    if (resultado) {
+        return (
+            <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 backdrop-blur-sm">
+                <div className="w-full max-w-lg overflow-hidden rounded-xl border border-slate-700 bg-slate-900 shadow-2xl animate-fade-in">
+                    <div className="flex items-center gap-3 border-b border-slate-700 bg-purple-500/10 px-6 py-4">
+                        <h3 className="text-lg font-bold text-white">OS reagendada</h3>
+                    </div>
+                    <ResultadoReprogramacao resultado={resultado} onFechar={onClose} onAbrirOs={onAbrirOs && ((id) => { onClose(); onAbrirOs(id); })} />
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 backdrop-blur-sm transition-opacity">

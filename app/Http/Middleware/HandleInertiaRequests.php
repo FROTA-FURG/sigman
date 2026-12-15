@@ -42,7 +42,16 @@ class HandleInertiaRequests extends Middleware
                     'role' => $request->user()->role->name ?? $request->user()->role, 
                     'vessel_id'     => $request->user()->vessel_id,
                     'has_fleet_access' => $request->user()->has_fleet_access,
+                    'third_party_id' => $request->user()->third_party_id, // terceiro: anexar fotos nas OS da empresa
                 ] : null,
+            ],
+
+            // Avisos de uma vez (o "->with('success', ...)" dos controllers). Sem
+            // isto, nenhuma mensagem de sucesso/erro chegava à tela.
+            'flash' => fn () => [
+                'success' => $request->session()->get('success'),
+                'error' => $request->session()->get('error'),
+                'reprogramacao' => $request->session()->get('reprogramacao'),
             ],
 
             // Notificações do perfil (sino). Só as 10 mais recentes para não pesar cada request.

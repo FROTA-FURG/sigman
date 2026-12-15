@@ -126,9 +126,35 @@ export function baixarBlob(blob, nome) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** Gera e baixa o PDF de uma OS. */
-export async function baixarOsPdf(os) {
-    const blob = await pdf(<OSPdfTemplate os={os} />).toBlob();
+/** Imagem da OS como data URL: o gerador de PDF não leva o cookie de sessão sozinho. */
+async function imagemComoDataUrl(id) {
+    try {
+        const resposta = await fetch(route('work-orders.images.file', { image: id }), { credentials: 'same-origin' });
+        if (!resposta.ok) return null;
+        const blob = await resposta.blob();
+        return await new Promise((ok) => {
+            const leitor = new FileReader();
+            leitor.onload = () => ok(leitor.result);
+            leitor.onerror = () => ok(null);
+            leitor.readAsDataURL(blob);
+        });
+    } catch {
+        return null;
+    }
+}
+
+/** Gera e baixa o PDF de uma OS. Com `comImagens`, as fotos anexadas vão numa página a mais. */
+export async function baixarOsPdf(os, { comImagens = false } = {}) {
+    let imagens = [];
+    if (comImagens && os.images?.length) {
+        imagens = (await Promise.all(os.images.map(async (img) => ({
+            src: await imagemComoDataUrl(img.id),
+            legenda: img.caption,
+            por: img.uploader ? (img.uploader.nickname || img.uploader.username) : null,
+            em: img.created_at,
+        })))).filter((i) => i.src);
+    }
+    const blob = await pdf(<OSPdfTemplate os={os} imagens={imagens} />).toBlob();
     baixarBlob(blob, `SIGMAN_OS_${os.os_number || 'Sem_Numero'}.pdf`);
 }
 
@@ -137,10 +163,10 @@ export async function baixarOsPdf(os) {
  * navegador descarte downloads disparados em rajada (o Chrome pede, uma
  * vez, permissão para "baixar vários arquivos").
  */
-export async function baixarVariasOsPdf(lista, aoAvancar = () => {}) {
+export async function baixarVariasOsPdf(lista, aoAvancar = () => {}, opcoes = {}) {
     for (let i = 0; i < lista.length; i++) {
         aoAvancar(i + 1, lista.length);
-        await baixarOsPdf(lista[i]);
+        await baixarOsPdf(lista[i], opcoes);
         if (i < lista.length - 1) await new Promise(r => setTimeout(r, 400));
     }
 }
@@ -190,6 +216,9 @@ export function descreverEvento(ev) {
             return ev.to_value
                 ? { texto: `Inativou e reprogramou ${ROTULO_MODO[ev.from_value] || ''}: ${ev.to_value}`, cor: 'text-orange-400' }
                 : { texto: 'Inativou sem reagendar', cor: 'text-orange-400' };
+        case 'imagem_adicionada': return { texto: Number(ev.to_value) > 1 ? `Anexou ${ev.to_value} imagens` : 'Anexou uma imagem', cor: 'text-sky-300' };
+        case 'imagem_removida': return { texto: 'Removeu uma imagem', cor: 'text-slate-400' };
+        case 'separacao_bb_be': return { texto: ev.para ? `Registro BB/BE separado: ${ev.de} → ${ev.para}` : 'Registro BB/BE separado', cor: 'text-violet-300' };
         case 'motivo_inativacao': return { texto: 'Escreveu o motivo da inativação/reprogramação', cor: 'text-orange-300' };
         case 'aprovacao_desfeita': return { texto: 'Desfez a aprovação da engenharia', cor: 'text-orange-300' };
         case 'reagendamento':
@@ -220,3 +249,21 @@ export function aprovadaPelaGestao(os) {
     const ultima = ultimoEvento(os, 'checagem');
     return Boolean(ultima && ultima.to_value === 'approved' && GESTAO.includes(ultima.user_role));
 }
+
+/** Número da outra OS citada no evento (para o link "abrir"). */
+export function numeroRelacionado(ev) {
+    if (!ev?.related_work_order_id) return null;
+    return ev.action === 'reprogramada_de' ? ev.from_value : String(ev.to_value || '').split('·')[0].trim();
+}
+
+/** Horas lançadas nas atividades da OS (só as que têm fim). */
+export function horasExecutadasOs(os) {
+    return (os?.activities || []).reduce((soma, a) => {
+        if (!a.started_at || !a.completed_at) return soma;
+        const h = (new Date(a.completed_at) - new Date(a.started_at)) / 3600000;
+        return soma + (h > 0 ? h : 0);
+    }, 0);
+}
+
+/** Preferência "Imagens no PDF" (vale para o download individual e o em lote). */
+export const CHAVE_PDF_IMAGENS = 'sigman.os.pdf.imagens';
