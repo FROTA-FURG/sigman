@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { descreverEvento, quemFez } from '../lib/os';
+import { descreverEvento, numeroRelacionado, quemFez } from '../lib/os';
 
 /*
  * Histórico da OS: checagem do estagiário, observações de cada um (o texto
@@ -8,7 +8,7 @@ import { descreverEvento, quemFez } from '../lib/os';
  */
 const quando = (iso) => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
-export default function OsHistorico({ eventos = [], inicialAberto = false }) {
+export default function OsHistorico({ eventos = [], inicialAberto = false, onAbrirOs }) {
     const [aberto, setAberto] = useState(inicialAberto);
     // Mais recente primeiro.
     const lista = [...eventos].reverse();
@@ -33,7 +33,19 @@ export default function OsHistorico({ eventos = [], inicialAberto = false }) {
                                 return (
                                     <li key={ev.id} className="relative">
                                         <span className="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full border-2 border-slate-900 bg-slate-500" />
-                                        <p className={`text-xs font-semibold ${cor}`}>{texto}</p>
+                                        <p className={`text-xs font-semibold ${cor}`}>
+                                            {texto}
+                                            {onAbrirOs && numeroRelacionado(ev) && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => onAbrirOs(ev.related_work_order_id)}
+                                                    className="ml-2 inline-flex items-center gap-1 rounded-full bg-violet-500/15 px-2 py-0.5 align-middle font-mono text-[10px] font-bold text-violet-200 ring-1 ring-violet-500/40 hover:bg-violet-600 hover:text-white"
+                                                    title={ev.action === 'reprogramada_de' ? 'Voltar para a OS que gerou esta' : 'Abrir a OS gerada'}
+                                                >
+                                                    {ev.action === 'reprogramada_de' ? '←' : '→'} {numeroRelacionado(ev)}
+                                                </button>
+                                            )}
+                                        </p>
                                         {ev.note && (
                                             <p className="mt-1 whitespace-pre-wrap rounded border border-slate-700/60 bg-slate-900/60 px-2 py-1 text-xs text-slate-300">“{ev.note}”</p>
                                         )}

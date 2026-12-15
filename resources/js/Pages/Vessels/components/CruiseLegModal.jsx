@@ -5,9 +5,10 @@ import BrDateField from '@/Components/BrDateField';
 import { autoria } from './autoriaEtapa';
 
 /*
- * Criar/editar/excluir uma etapa do plano de cruzeiro. Os campos são as
- * colunas da tabela cruise_legs: uma etapa = um intervalo (início e fim),
- * em vez das duas linhas "Início - área" / "Fim - área" da planilha.
+ * Criar/editar/excluir uma etapa de um cruzeiro. Os campos são as colunas
+ * da tabela cruise_legs: uma etapa = um intervalo (início e fim), em vez das
+ * duas linhas "Início - área" / "Fim - área" da planilha. Na edição dá para
+ * mover a etapa para outro cruzeiro da mesma embarcação.
  */
 
 const AREAS_PADRAO = ['Oceânico Sul', 'Oceânico Norte', 'Costeiro Sul', 'Costeiro Norte'];
@@ -25,9 +26,12 @@ const vazio = (proximoNumero) => ({
 
 const unicos = (lista) => [...new Set(lista.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
-export default function CruiseLegModal({ aberto, onClose, vessel, etapa = null, etapas = [] }) {
+export default function CruiseLegModal({ aberto, onClose, vessel, etapa = null, cruises = [], cruiseIdInicial = null }) {
     const editando = Boolean(etapa);
-    const proximoNumero = etapas.reduce((max, e) => Math.max(max, e.legNumber), 0) + 1;
+    const etapas = cruises.flatMap((c) => c.legs); // todas, para sugerir áreas e portos
+    const [cruiseId, setCruiseId] = useState(cruiseIdInicial || etapa?.cruiseId || cruises[0]?.id || '');
+    const doCruzeiro = cruises.find((c) => c.id === cruiseId)?.legs ?? [];
+    const proximoNumero = doCruzeiro.reduce((max, e) => Math.max(max, e.legNumber), 0) + 1;
 
     const [form, setForm] = useState(vazio(proximoNumero));
     const [erros, setErros] = useState({});
@@ -38,6 +42,8 @@ export default function CruiseLegModal({ aberto, onClose, vessel, etapa = null, 
         if (!aberto) return;
         setErros({});
         setConfirmarExclusao(false);
+        const alvo = cruiseIdInicial || etapa?.cruiseId || cruises[0]?.id || '';
+        setCruiseId(alvo);
         if (etapa) {
             setForm({
                 leg_number: etapa.legNumber,
@@ -50,10 +56,11 @@ export default function CruiseLegModal({ aberto, onClose, vessel, etapa = null, 
             });
         } else {
             // Nova etapa: sugere embarcar onde a anterior desembarcou.
-            const ultima = etapas[etapas.length - 1];
-            setForm({ ...vazio(proximoNumero), embark_port: ultima?.disembarkPort || '' });
+            const daqui = cruises.find((c) => c.id === alvo)?.legs ?? [];
+            const ultima = daqui[daqui.length - 1];
+            setForm({ ...vazio(daqui.reduce((max, e) => Math.max(max, e.legNumber), 0) + 1), embark_port: ultima?.disembarkPort || '' });
         }
-    }, [aberto, etapa]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [aberto, etapa, cruiseIdInicial]); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
         if (!aberto) return;
@@ -78,8 +85,8 @@ export default function CruiseLegModal({ aberto, onClose, vessel, etapa = null, 
         e.preventDefault();
         setSalvando(true);
         setErros({});
-        if (editando) router.put(route('cruise-legs.update', etapa.id), form, opcoes);
-        else router.post(route('cruise-legs.store', vessel.id), form, opcoes);
+        if (editando) router.put(route('cruise-legs.update', etapa.id), { ...form, cruise_id: cruiseId }, opcoes);
+        else router.post(route('cruise-legs.store', cruiseId), form, opcoes);
     };
 
     const excluir = () => {
@@ -112,6 +119,27 @@ export default function CruiseLegModal({ aberto, onClose, vessel, etapa = null, 
                 </div>
 
                 <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
+                    <div>
+                        <label className={rotulo}>Cruzeiro</label>
+                        <select
+                            required
+                            value={cruiseId}
+                            onChange={(e) => {
+                                setCruiseId(e.target.value);
+                                // Cruzeiro novo: o nº sugerido recomeça dali (só ao cadastrar).
+                                if (!editando) {
+                                    const lista = cruises.find((c) => c.id === e.target.value)?.legs ?? [];
+                                    setForm((f) => ({ ...f, leg_number: lista.reduce((max, x) => Math.max(max, x.legNumber), 0) + 1 }));
+                                }
+                            }}
+                            className={campo}
+                        >
+                            {cruises.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                        </select>
+                        {editando && cruiseId !== etapa.cruiseId && <p className="mt-1 text-[11px] text-amber-300">A etapa vai mudar de cruzeiro ao salvar.</p>}
+                        <Erro k="cruise_id" />
+                    </div>
+
                     <div className="grid grid-cols-[110px_1fr] gap-3">
                         <div>
                             <label className={rotulo}>Etapa nº</label>
@@ -186,7 +214,7 @@ export default function CruiseLegModal({ aberto, onClose, vessel, etapa = null, 
 
                 <div className="flex shrink-0 justify-end gap-2 border-t border-slate-800 bg-slate-900/40 px-5 py-3">
                     <button type="button" onClick={onClose} className="rounded-lg px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800">Cancelar</button>
-                    <button type="submit" disabled={salvando || !form.starts_at || !form.ends_at}
+                    <button type="submit" disabled={salvando || !form.starts_at || !form.ends_at || !cruiseId}
                             className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-40">
                         {salvando ? 'Salvando...' : editando ? 'Salvar alterações' : 'Cadastrar etapa'}
                     </button>

@@ -72,6 +72,7 @@ class ExecutionWindowController extends Controller
             'work_order_ids.*' => 'uuid|exists:work_orders,id',
         ]);
 
+        $this->autorizarEmbarcacao($request, $validated['vessel_id']);
         $user = $request->user();
 
         [$window, $ignoradas] = DB::transaction(function () use ($validated, $user) {
@@ -107,6 +108,7 @@ class ExecutionWindowController extends Controller
     public function update(Request $request, string $id)
     {
         $window = ExecutionWindow::findOrFail($id);
+        $this->autorizarEmbarcacao($request, $window->vessel_id);
 
         $validated = $request->validate([
             'start_date' => 'sometimes|date',
@@ -152,9 +154,10 @@ class ExecutionWindowController extends Controller
     }
 
     /** Apaga a janela e seus vínculos com OS (cascade). Não mexe no started_at das OS que estavam nela. */
-    public function destroy(string $id)
+    public function destroy(Request $request, string $id)
     {
         $window = ExecutionWindow::findOrFail($id);
+        $this->autorizarEmbarcacao($request, $window->vessel_id);
         $window->delete();
 
         return redirect()->route('execution-windows.index')->with('success', 'Janela de Execução excluída.');
@@ -172,6 +175,18 @@ class ExecutionWindowController extends Controller
      * sai do histórico de remoções em vez de ficar lá pra sempre com um
      * vínculo ativo duplicado ao lado.
      */
+    /**
+     * O estagiário enxerga o calendário de todas as embarcações, mas só mexe nas
+     * janelas de execução da própria (ou das que cobre, se responde pela frota).
+     */
+    private function autorizarEmbarcacao(Request $request, string $vesselId): void
+    {
+        $user = $request->user();
+        if (($user?->role->name ?? null) === 'intern' && ! $user->coversVessel($vesselId)) {
+            abort(403, 'O estagiário só cria e altera janelas de execução da própria embarcação.');
+        }
+    }
+
     private function attachWorkOrder(ExecutionWindow $window, string $workOrderId, $user): bool
     {
         $membership = ExecutionWindowWorkOrder::where('execution_window_id', $window->id)

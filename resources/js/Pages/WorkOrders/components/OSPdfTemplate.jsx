@@ -212,7 +212,7 @@ const formatDateTime = (isoString) => {
 };
 
 
-const OSPdfTemplate = ({ os }) => {
+const OSPdfTemplate = ({ os, imagens = [] }) => {
     const equip = os.equipment || {};
     const vessel = equip.vessel || {};
     
@@ -364,6 +364,28 @@ const OSPdfTemplate = ({ os }) => {
                 </View>
 
             </Page>
+
+            {/* REGISTRO FOTOGRÁFICO: só quando pedido ("Imagens no PDF") e a OS tem fotos */}
+            {imagens.length > 0 && (
+                <Page size="A4" style={styles.page}>
+                    <Text style={styles.sectionTitle}>REGISTRO FOTOGRÁFICO · OS {os.os_number || ''}</Text>
+                    <View style={[styles.box, { flexDirection: 'row', flexWrap: 'wrap', padding: 6 }]}>
+                        {imagens.map((img, i) => (
+                            <View key={i} wrap={false} style={{ width: '50%', padding: 6 }}>
+                                <Image src={img.src} style={{ width: '100%', height: 190, objectFit: 'contain', backgroundColor: '#f1f5f9' }} />
+                                <Text style={{ fontSize: 8, marginTop: 3, fontFamily: 'Helvetica-Bold' }}>
+                                    Foto {i + 1}{img.legenda ? ` · ${img.legenda}` : ''}
+                                </Text>
+                                {(img.por || img.em) && (
+                                    <Text style={{ fontSize: 7, color: '#475569' }}>
+                                        {img.por ? `Anexada por ${img.por}` : 'Anexada'}{img.em ? ` em ${new Date(img.em).toLocaleDateString('pt-BR')}` : ''}
+                                    </Text>
+                                )}
+                            </View>
+                        ))}
+                    </View>
+                </Page>
+            )}
         </Document>
     );
 };

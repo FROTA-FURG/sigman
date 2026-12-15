@@ -55,6 +55,11 @@ class Vessel extends Model
         return $this->hasMany(ThicknessCampaign::class)->orderBy('measured_at');
     }
 
+    public function cruises()
+    {
+        return $this->hasMany(Cruise::class);
+    }
+
     public function cruiseLegs()
     {
         return $this->hasMany(CruiseLeg::class)->orderBy('starts_at');

@@ -21,7 +21,7 @@ class WorkOrderService
         // histórico. Se $thirdPartyId for informado, limita às OS daquela empresa.
         // Com $viewer, manda só o que ele pode ver: quem não responde pela frota
         // recebe apenas as OS da própria embarcação (e nenhuma, se não tiver uma).
-        return WorkOrder::with(['equipment.vessel', 'activities.responsibleUser', 'activities.updater:id,username,nickname', 'thirdParty', 'approver', 'updater:id,username,nickname', 'events'])
+        return WorkOrder::with(['equipment.vessel', 'activities.responsibleUser', 'activities.updater:id,username,nickname', 'thirdParty', 'approver', 'updater:id,username,nickname', 'events', 'images.uploader:id,username,nickname'])
                         ->when($thirdPartyId, fn ($q) => $q->where('third_party_id', $thirdPartyId))
                         ->when(! $thirdPartyId && $viewer && ! $viewer->seesWholeFleet(), function ($q) use ($viewer) {
                             $viewer->vessel_id
@@ -36,7 +36,7 @@ class WorkOrderService
     {
         return WorkOrder::with([
             'equipment.vessel', 'activities.responsibleUser', 'activities.updater:id,username,nickname', 'serviceRequest', 'approver', 'thirdParty',
-            'inactivatedByUser', 'rescheduledFrom', 'rescheduledTo', 'updater:id,username,nickname', 'events',
+            'inactivatedByUser', 'rescheduledFrom', 'rescheduledTo', 'updater:id,username,nickname', 'events', 'images.uploader:id,username,nickname',
         ])->findOrFail($id);
     }
 
@@ -273,11 +273,13 @@ class WorkOrderService
                 'de' => $modo,
                 'para' => $nova ? "{$nova->os_number} · {$nova->created_at->format('d/m/Y')}" : null,
                 'nota' => $motivo,
+                'relacionada' => $nova?->id,
             ], $actor);
             if ($nova) {
                 \App\Models\WorkOrderEvent::registrar($nova, 'reprogramada_de', [
                     'de' => $original->os_number,
                     'nota' => $motivo,
+                    'relacionada' => $original->id,
                 ], $actor);
             }
 

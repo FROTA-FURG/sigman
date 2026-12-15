@@ -16,7 +16,7 @@ class WorkOrderEvent extends Model
     const UPDATED_AT = null;
 
     protected $fillable = [
-        'work_order_id', 'user_id', 'user_name', 'user_role', 'action', 'from_value', 'to_value', 'note',
+        'work_order_id', 'user_id', 'user_name', 'user_role', 'action', 'from_value', 'to_value', 'note', 'related_work_order_id',
     ];
 
     protected $casts = ['created_at' => 'datetime'];
@@ -36,6 +36,7 @@ class WorkOrderEvent extends Model
             'from_value' => $dados['de'] ?? null,
             'to_value'   => $dados['para'] ?? null,
             'note'       => isset($dados['nota']) && trim((string) $dados['nota']) !== '' ? trim($dados['nota']) : null,
+            'related_work_order_id' => $dados['relacionada'] ?? null, // a outra OS envolvida (abre num clique)
         ]);
     }
 

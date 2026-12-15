@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { FILTROS_VAZIOS, passaFiltros } from '../lib/os';
 import MaintenanceYearCalendar from '@/Components/MaintenanceYearCalendar';
 import CreateExecutionWindowModal from './CreateExecutionWindowModal';
-import { ehDevOuTI } from '@/utils/roles';
+import { ehDevOuTI, ehEstagiario } from '@/utils/roles';
 
 /**
  * Calendário anual por embarcação. O filtro global de "Embarcação" (barra
@@ -12,16 +12,25 @@ import { ehDevOuTI } from '@/utils/roles';
  * ajuda em nada -- perde-se justamente qual embarcação é cada bolinha.
  */
 export default function FleetCalendar({
-    workOrders = [],
+    workOrders: workOrdersDaUsuario = [],
+    osOutrasEmbarcacoes = [],
     equipments = [],
     cruisePlans = {},
     filtros = FILTROS_VAZIOS,
     currentUser,
 }) {
     const isTI = ehDevOuTI(currentUser);
-    // Mesma regra do resto do módulo: quem não tem acesso à frota
-    // (has_fleet_access) só enxerga a própria embarcação.
-    const isGlobalViewer = Boolean(currentUser?.has_fleet_access) || isTI;
+    const isEstagiario = ehEstagiario(currentUser);
+    // O calendário é de visualização: quem responde pela frota, o TI e o
+    // estagiário (mesmo sem estar lotado) veem todas as embarcações. Os demais
+    // só a própria.
+    const isGlobalViewer = Boolean(currentUser?.has_fleet_access) || isTI || isEstagiario;
+    const verFrotaToda = Boolean(currentUser?.has_fleet_access) || isTI;
+
+    // Do estagiário: as da embarcação dele por inteiro + as das outras, enxutas.
+    const workOrders = useMemo(() => [...workOrdersDaUsuario, ...osOutrasEmbarcacoes], [workOrdersDaUsuario, osOutrasEmbarcacoes]);
+    const idsAbriveis = useMemo(() => new Set(workOrdersDaUsuario.map(o => o.id)), [workOrdersDaUsuario]);
+    const podeAbrirOs = (os) => idsAbriveis.has(os.id);
 
     const availableVessels = useMemo(() => {
         const mapa = new Map(); // tag -> { tag, name, vesselId }
@@ -51,6 +60,10 @@ export default function FleetCalendar({
     // A embarcação já é escolhida acima; os demais filtros valem nas OS.
     const outrosFiltros = useMemo(() => ({ ...filtros, embarcacoes: [] }), [filtros]);
     const selectedVessel = availableVessels.find(v => v.tag === selectedTag);
+
+    // Criar janela de execução: o estagiário só na embarcação dele (o servidor também confere).
+    const podeCriarJanela = Boolean(selectedVessel) && (!isEstagiario || verFrotaToda
+        || String(selectedVessel.vesselId) === String(currentUser?.vessel_id));
 
     const filteredWorkOrders = useMemo(() => {
         if (!selectedTag) return [];
@@ -106,7 +119,12 @@ export default function FleetCalendar({
                     </div>
                 ) : <span />}
 
-                {selectedVessel && (
+                {selectedVessel && !podeCriarJanela && (
+                    <span className="rounded-lg border border-slate-700 bg-slate-800/60 px-3 py-1.5 text-xs text-slate-400" title="O estagiário cria janela de execução só na própria embarcação">
+                        Somente visualização
+                    </span>
+                )}
+                {podeCriarJanela && (
                     <button
                         onClick={() => setIsCreateOpen(true)}
                         className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-500"
@@ -122,6 +140,7 @@ export default function FleetCalendar({
                     workOrders={filteredWorkOrders}
                     emptyLabel={`Nenhuma OS registrada para ${selectedVessel.name}`}
                     cruisePeriods={cruisePlans[selectedTag] || []}
+                    podeAbrirOs={podeAbrirOs}
                 />
             ) : (
                 <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-slate-700 p-10 text-center text-sm text-slate-500">

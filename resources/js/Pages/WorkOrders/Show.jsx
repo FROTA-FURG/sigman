@@ -5,6 +5,8 @@ import EditWorkOrderModal from './components/EditWorkOrderModal';
 import { ehCoordenador, ehDevOuTI, ehEngenheiro, ehEstagiario } from '@/utils/roles';
 import StyledTooltips from '@/Components/StyledTooltips';
 import OsHistorico from './components/OsHistorico';
+import OsImagens from './components/OsImagens';
+import ImagensNoPdf, { useImagensNoPdf } from './components/ImagensNoPdf';
 import MotivoInativacao from './components/MotivoInativacao';
 import { baixarOsPdf, nomeResponsavel, selosDeOrigem, ultimaAtualizacao, ultimaAtualizacaoAtividade } from './lib/os';
 
@@ -108,10 +110,15 @@ function Card({ title, children, className = '' }) {
     );
 }
 
-export default function Show({ workOrder, equipments = [], users = [] }) {
+export default function Show({ workOrder, equipments = [], users = [], podeAnexarImagens = false }) {
     const [changingStatus, setChangingStatus] = useState(false);
     const [isEditOpen, setIsEditOpen] = useState(false);
     const [baixando, setBaixando] = useState(false);
+    const [imagensNoPdf, setImagensNoPdf] = useImagensNoPdf();
+    // Outra OS (geradora, gerada, citada no histórico): abre a página dela.
+    const abrirOs = (id) => router.visit(route('work-orders.show', id));
+    // Aba Histórico já nesta tarefa (mesmo equipamento e descrição).
+    const historicoDaTarefa = route('work-orders.index', { tab: 'history', equipamento: workOrder.equipment_id, tarefa: workOrder.description });
     const atualizacao = ultimaAtualizacao(workOrder);
     const { auth } = usePage().props;
     const { url } = usePage();
@@ -192,6 +199,7 @@ export default function Show({ workOrder, equipments = [], users = [] }) {
                 equipments={equipments}
                 users={users}
                 currentUser={auth?.user}
+                onAbrirOs={abrirOs}
             />
             <StyledTooltips />
 
@@ -209,10 +217,19 @@ export default function Show({ workOrder, equipments = [], users = [] }) {
                     </Link>
 
                     <div className="flex items-center gap-2">
+                    <Link
+                        href={historicoDaTarefa}
+                        title="Ver todas as OS desta tarefa no equipamento, em linha do tempo"
+                        className="flex items-center rounded-md bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-300 ring-1 ring-inset ring-slate-700 transition hover:bg-slate-700 hover:text-violet-300"
+                    >
+                        <svg className="mr-1.5 h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        Histórico da tarefa
+                    </Link>
+                    {workOrder.images?.length > 0 && <ImagensNoPdf valor={imagensNoPdf} onChange={setImagensNoPdf} quantidade={workOrder.images.length} />}
                     <button
                         type="button"
                         disabled={baixando}
-                        onClick={async () => { setBaixando(true); try { await baixarOsPdf(workOrder); } finally { setBaixando(false); } }}
+                        onClick={async () => { setBaixando(true); try { await baixarOsPdf(workOrder, { comImagens: imagensNoPdf }); } finally { setBaixando(false); } }}
                         title="Baixar o PDF desta OS para impressão"
                         className="flex items-center rounded-md bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-300 ring-1 ring-inset ring-slate-700 transition hover:bg-slate-700 hover:text-emerald-400 disabled:opacity-50"
                     >
@@ -403,6 +420,13 @@ export default function Show({ workOrder, equipments = [], users = [] }) {
                         </Card>
                     )}
 
+                    {/* IMAGENS (até 5) */}
+                    {(podeAnexarImagens || workOrder.images?.length > 0) && (
+                        <div className="lg:col-span-2">
+                            <OsImagens os={workOrder} podeAnexar={podeAnexarImagens} />
+                        </div>
+                    )}
+
                     {/* ATIVIDADES */}
                     <Card title={`Atividades Registradas (${activities.length})`} className="lg:col-span-2">
                         {activities.length === 0 ? (
@@ -457,7 +481,7 @@ export default function Show({ workOrder, equipments = [], users = [] }) {
 
                     {/* HISTÓRICO: checagem, observações de cada um, disparo, reprogramação */}
                     <div className="lg:col-span-2">
-                        <OsHistorico eventos={workOrder.events || []} inicialAberto />
+                        <OsHistorico eventos={workOrder.events || []} inicialAberto onAbrirOs={abrirOs} />
                     </div>
                 </div>
             </div>

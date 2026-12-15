@@ -8,9 +8,17 @@ import OriginFlags from './OriginFlags';
 import OsActivities from './OsActivities';
 import OsHistorico from './OsHistorico';
 import MotivoInativacao from './MotivoInativacao';
+import OsImagens from './OsImagens';
+import ImagensNoPdf, { useImagensNoPdf } from './ImagensNoPdf';
 import { baixarOsPdf, rotuloEquipamento, ultimaAtualizacao } from '../lib/os';
 
-export default function EditWorkOrderModal({ isOpen, onClose, osData, equipments = [], users: usersProp, currentUser }) {
+/*
+ * onAbrirOs(id): troca o modal para outra OS (a geradora, a gerada, uma citada
+ * no histórico). Sem ele, abre a página da OS.
+ * todasOs: lista das OS da tela, para achar a geradora/gerada pelo vínculo.
+ * onVerHistorico(os): leva para a aba Histórico já nesta tarefa.
+ */
+export default function EditWorkOrderModal({ isOpen, onClose, osData, equipments = [], users: usersProp, currentUser, onAbrirOs, todasOs = [], onVerHistorico }) {
     const [mounted, setMounted] = useState(false);
 
     // Empresas terceirizadas disponíveis para vincular (vem das props da página)
@@ -18,8 +26,9 @@ export default function EditWorkOrderModal({ isOpen, onClose, osData, equipments
     // Responsáveis para lançar atividade: vêm por parâmetro ou das props da página.
     const users = usersProp ?? usePage().props.users ?? [];
     const [baixando, setBaixando] = useState(false);
+    const [imagensNoPdf, setImagensNoPdf] = useImagensNoPdf();
 
-    const { data, setData, put, processing, errors, reset } = useForm({
+    const { data, setData, put, processing, errors, reset, isDirty } = useForm({
         equipment_id: '',
         description: '',
         maintenance_type: '',
@@ -134,7 +143,7 @@ export default function EditWorkOrderModal({ isOpen, onClose, osData, equipments
     const isEstagiario = ehEstagiario(currentUser);
 
     const userVesselId = currentUser?.vessel_id;
-    const isLinkedToVessel = String(eqVesselId) === String(userVesselId);
+    const isLinkedToVessel = Boolean(currentUser?.has_fleet_access) || String(eqVesselId) === String(userVesselId);
 
     // Editável por TI, coordenador, engenheiro ou o estagiário daquela embarcação
     // (mesma regra de WorkOrderController::canEdit, que é a trava que vale).
@@ -152,6 +161,21 @@ export default function EditWorkOrderModal({ isOpen, onClose, osData, equipments
     // leitura — a trava de verdade está no servidor, isto aqui é a interface.
     // O dev não escreve em nome da engenharia (mesma regra de WorkOrderController::canComment).
     const canComment = isEngenheiro || isCoordenador;
+
+    // Fotos: quem edita a OS e o terceiro nas OS da empresa dele (o servidor confere).
+    const ehTerceiro = String(currentUser?.role?.name || currentUser?.role || '').toLowerCase() === 'terceiro';
+    const podeAnexar = canEdit || (ehTerceiro && osData?.third_party_id && osData.third_party_id === currentUser?.third_party_id);
+
+    // Vínculos da reprogramação: de qual OS esta nasceu e qual nasceu dela.
+    const origem = osData?.rescheduled_from || todasOs.find((o) => o.id === osData?.rescheduled_from_id) || null;
+    const sucessora = osData?.rescheduled_to || todasOs.find((o) => o.rescheduled_from_id === osData?.id) || null;
+    const dataCurta = (iso) => (iso ? iso.substring(0, 10).split('-').reverse().join('/') : '');
+    const abrirOs = (id) => {
+        if (!id || id === osData?.id) return;
+        if (isDirty && !window.confirm('Há alterações não salvas nesta OS. Descartar e abrir a outra?')) return;
+        if (onAbrirOs) onAbrirOs(id);
+        else router.visit(route('work-orders.show', id));
+    };
 
     // Estilo padrão para os inputs dependendo da permissão
     const inputClasses = `w-full rounded-md border border-slate-700 p-2 text-sm focus:border-blue-500 ${!canEdit ? 'bg-slate-800/50 text-slate-500 cursor-not-allowed' : 'bg-slate-950 text-slate-300'}`;
@@ -186,8 +210,17 @@ export default function EditWorkOrderModal({ isOpen, onClose, osData, equipments
                         </div>
 
                         <div className="flex items-center gap-1">
+                            {onVerHistorico && (
+                                <button type="button" onClick={() => { if (!isDirty || window.confirm('Há alterações não salvas. Descartar e ir para o histórico?')) onVerHistorico(osData); }}
+                                        className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-violet-300"
+                                        title="Ver todas as OS desta tarefa no equipamento, em linha do tempo">
+                                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                    Histórico da tarefa
+                                </button>
+                            )}
+                            {osData.images?.length > 0 && <ImagensNoPdf valor={imagensNoPdf} onChange={setImagensNoPdf} quantidade={osData.images.length} />}
                             <button type="button" disabled={baixando}
-                                    onClick={async () => { setBaixando(true); try { await baixarOsPdf(osData); } finally { setBaixando(false); } }}
+                                    onClick={async () => { setBaixando(true); try { await baixarOsPdf(osData, { comImagens: imagensNoPdf }); } finally { setBaixando(false); } }}
                                     className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-emerald-400 disabled:opacity-50"
                                     title="Baixar o PDF desta OS para impressão">
                                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
@@ -200,6 +233,24 @@ export default function EditWorkOrderModal({ isOpen, onClose, osData, equipments
                     </div>
 
                     <div className="custom-scrollbar flex-1 overflow-y-auto bg-slate-900 p-6">
+                        {(origem || sucessora) && (
+                            <div className="mb-6 flex flex-wrap items-center gap-2 rounded-lg border border-violet-500/30 bg-violet-500/5 px-4 py-2.5 text-xs">
+                                {origem && (
+                                    <button type="button" onClick={() => abrirOs(origem.id)} className="group flex items-center gap-1.5 rounded-full bg-slate-800 px-3 py-1 text-slate-300 ring-1 ring-slate-600 hover:bg-violet-600 hover:text-white hover:ring-violet-400" title="Voltar para a OS que gerou esta">
+                                        <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+                                        Gerada a partir da <span className="font-mono font-bold">{origem.os_number}</span>
+                                    </button>
+                                )}
+                                {sucessora && (
+                                    <button type="button" onClick={() => abrirOs(sucessora.id)} className="group flex items-center gap-1.5 rounded-full bg-slate-800 px-3 py-1 text-slate-300 ring-1 ring-slate-600 hover:bg-violet-600 hover:text-white hover:ring-violet-400" title="Abrir a OS gerada a partir desta">
+                                        {osData.is_inactive ? 'Reprogramada para' : 'Próxima ocorrência'} <span className="font-mono font-bold">{sucessora.os_number}</span>
+                                        {sucessora.created_at && <span className="text-slate-500 group-hover:text-violet-100">· {dataCurta(sucessora.created_at)}</span>}
+                                        <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                                    </button>
+                                )}
+                            </div>
+                        )}
+
                         <form id="editOsForm" onSubmit={submit} className="space-y-6">
 
                             {/* IDENTIFICAÇÃO DO ATIVO */}
@@ -445,9 +496,11 @@ export default function EditWorkOrderModal({ isOpen, onClose, osData, equipments
                                 </div>
                             )}
 
+                            <OsImagens os={osData} podeAnexar={podeAnexar} />
+
                             <OsActivities os={osData} users={users} />
 
-                            <OsHistorico eventos={osData?.events || []} />
+                            <OsHistorico eventos={osData?.events || []} onAbrirOs={abrirOs} />
 
                             {/* INFORMAÇÕES DE VALIDAÇÃO (SOMENTE LEITURA) */}
                             <div className="rounded-lg border border-slate-700 bg-slate-800/30 p-4 space-y-4">

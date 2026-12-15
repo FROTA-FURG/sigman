@@ -255,6 +255,62 @@ it('motivo da inativação pode ser escrito depois e fica no histórico', functi
     $this->actingAs($this->engenheiro)->put(route('work-orders.inactivation-reason', $ativa->id), ['motivo' => 'x'])->assertSessionHasErrors('motivo');
 });
 
+it('a reprogramação avisa qual OS nasceu e liga os eventos às duas OS', function () {
+    $os = ($this->novaOs)();
+    $resposta = $this->actingAs($this->engenheiro)->post(route('work-orders.inactivate', $os->id), ['modo' => 'periodicidade', 'motivo' => 'Cruzeiro']);
+    $nova = WorkOrder::where('rescheduled_from_id', $os->id)->firstOrFail();
+
+    $resposta->assertSessionHas('reprogramacao', fn ($r) => $r['antiga']['os_number'] === $os->os_number && $r['nova']['id'] === $nova->id);
+    expect($os->fresh()->events->last()->related_work_order_id)->toBe($nova->id)
+        ->and($nova->events->first()->related_work_order_id)->toBe($os->id);
+
+    // O aviso chega à tela (prop compartilhada "flash")
+    $this->actingAs($this->engenheiro)->get(route('work-orders.index'))
+        ->assertInertia(fn ($page) => $page->has('flash'));
+});
+
+it('o estagiário vê no calendário as OS das outras embarcações, enxutas e sem abrir', function () {
+    $osAS = ($this->novaOs)();
+    $osCM1 = ($this->novaOs)(['equipment_id' => $this->eqCM1->id, 'os_number' => 'CM10001', 'intern_reason' => 'dado interno', 'estimated_hours' => 3]);
+    $frota = User::factory()->create(['has_fleet_access' => true]);
+
+    $this->actingAs($this->estagiarioAS)->get(route('work-orders.index'))
+        ->assertInertia(fn ($page) => $page
+            ->has('workOrders', 1)                       // as listas continuam só da embarcação dele
+            ->has('osOutrasEmbarcacoes', 1)              // o calendário ganha a outra
+            ->where('osOutrasEmbarcacoes.0.os_number', 'CM10001')
+            ->where('osOutrasEmbarcacoes.0.equipment.vessel.tag', 'CM1')
+            ->missing('osOutrasEmbarcacoes.0.intern_reason')
+            ->missing('osOutrasEmbarcacoes.0.estimated_hours')
+            ->missing('osOutrasEmbarcacoes.0.activities')
+            ->missing('osOutrasEmbarcacoes.0.events'));
+
+    // Os demais não recebem nada extra: gestão/frota já têm tudo; técnico e marinheiro seguem só com a deles
+    foreach ([$this->engenheiro, $frota, $this->marinheiro, $this->tecnico] as $quem) {
+        $this->actingAs($quem)->get(route('work-orders.index'))->assertInertia(fn ($page) => $page->has('osOutrasEmbarcacoes', 0));
+    }
+
+    // Ver no calendário não dá acesso à OS em si
+    $this->actingAs($this->estagiarioAS)->get(route('work-orders.show', $osCM1->id))->assertForbidden();
+});
+
+it('o estagiário só cria e altera janela de execução da própria embarcação', function () {
+    $dados = fn ($vessel) => ['vessel_id' => $vessel->id, 'start_date' => '2027-02-01', 'end_date' => '2027-02-05', 'work_order_ids' => []];
+
+    $this->actingAs($this->estagiarioAS)->post(route('execution-windows.store'), $dados($this->cm1))->assertForbidden();
+    expect(\App\Models\ExecutionWindow::count())->toBe(0);
+
+    $this->actingAs($this->estagiarioAS)->post(route('execution-windows.store'), $dados($this->as))->assertSessionHasNoErrors();
+    expect(\App\Models\ExecutionWindow::count())->toBe(1);
+
+    // Janela de outra embarcação (criada pela engenharia): ele não altera nem exclui
+    $this->actingAs($this->engenheiro)->post(route('execution-windows.store'), $dados($this->cm1))->assertSessionHasNoErrors();
+    $deCM1 = \App\Models\ExecutionWindow::where('vessel_id', $this->cm1->id)->firstOrFail();
+    $this->actingAs($this->estagiarioAS)->put(route('execution-windows.update', $deCM1->id), ['end_date' => '2027-02-10'])->assertForbidden();
+    $this->actingAs($this->estagiarioAS)->delete(route('execution-windows.destroy', $deCM1->id))->assertForbidden();
+    expect(\App\Models\ExecutionWindow::whereKey($deCM1->id)->exists())->toBeTrue();
+});
+
 it('manda para a tela só as OS que o usuário pode ver', function () {
     ($this->novaOs)();
     ($this->novaOs)(['equipment_id' => $this->eqCM1->id, 'os_number' => 'CM10001']);

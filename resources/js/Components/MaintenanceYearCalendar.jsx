@@ -146,7 +146,7 @@ function MiniMonth({ year, month, marcasPorDia, diasEmCruzeiro, onDiaClick, diaD
  * - `compacto`: 3 meses por linha, pra caber ao lado de outra coluna (modal).
  * - `backUrl`: os links das OS levam ?back= pra tela da OS voltar pra cá.
  */
-export default function MaintenanceYearCalendar({ workOrders = [], emptyLabel = 'Nenhuma OS registrada', cruisePeriods = [], destaque = null, compacto = false, backUrl = null }) {
+export default function MaintenanceYearCalendar({ workOrders = [], emptyLabel = 'Nenhuma OS registrada', cruisePeriods = [], destaque = null, compacto = false, backUrl = null, podeAbrirOs = () => true }) {
     const anoAtual = new Date().getFullYear();
     const [year, setYear] = useState(anoAtual);
 
@@ -319,12 +319,8 @@ export default function MaintenanceYearCalendar({ workOrders = [], emptyLabel = 
                             {diaSelecionado.items.map(os => {
                                 const status = STATUS_LABEL[os.status];
                                 const tipo = COR_POR_TIPO[os.maintenance_type];
-                                return (
-                                    <Link
-                                        key={os.id}
-                                        href={backUrl ? route('work-orders.show', { work_order: os.id, back: backUrl }) : route('work-orders.show', os.id)}
-                                        className="block rounded-lg border border-slate-700 bg-slate-800/30 p-3 transition hover:border-blue-500/50 hover:bg-blue-600/10"
-                                    >
+                                const conteudo = (
+                                    <>
                                         <div className="flex flex-wrap items-center gap-2">
                                             <span className="font-mono text-xs font-bold text-slate-300">#{os.os_number}</span>
                                             {tipo && (
@@ -338,7 +334,21 @@ export default function MaintenanceYearCalendar({ workOrders = [], emptyLabel = 
                                             )}
                                         </div>
                                         <p className="mt-1 truncate text-xs text-slate-400">{os.description}</p>
+                                    </>
+                                );
+                                // OS de outra embarcação (estagiário): só leitura, sem abrir.
+                                return podeAbrirOs(os) ? (
+                                    <Link
+                                        key={os.id}
+                                        href={backUrl ? route('work-orders.show', { work_order: os.id, back: backUrl }) : route('work-orders.show', os.id)}
+                                        className="block rounded-lg border border-slate-700 bg-slate-800/30 p-3 transition hover:border-blue-500/50 hover:bg-blue-600/10"
+                                    >
+                                        {conteudo}
                                     </Link>
+                                ) : (
+                                    <div key={os.id} className="block rounded-lg border border-slate-800 bg-slate-800/20 p-3" title="OS de outra embarcação: só visualização">
+                                        {conteudo}
+                                    </div>
                                 );
                             })}
                         </div>

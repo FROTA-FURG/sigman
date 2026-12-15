@@ -10,7 +10,7 @@ import CreateServiceRequestModal from '../ServiceRequests/ServiceRequests/Create
 import CruisePlanCard from './components/CruisePlanCard';
 import StyledTooltips from '@/Components/StyledTooltips';
 
-export default function VesselShow({ vessel, equipments = [], users = [], cruiseLegs = [], canEditCruisePlan = false, hasHullThickness = false }) {
+export default function VesselShow({ vessel, equipments = [], users = [], cruises = [], canEditCruisePlan = false, hasHullThickness = false }) {
     const [isOpenCreateOS, setIsOpenCreateOS] = useState(false);
     const [isOpenCreateSS, setIsOpenCreateSS] = useState(false);
     const [isOpenEditVessel, setIsOpenEditVessel] = useState(false);
@@ -197,7 +197,7 @@ export default function VesselShow({ vessel, equipments = [], users = [], cruise
                     </div>
 
                     {/* PLANO DE CRUZEIRO (calendário ou lista; CRUD para a gestão) */}
-                    <CruisePlanCard vessel={vessel} etapas={cruiseLegs} podeEditar={canEditCruisePlan} />
+                    <CruisePlanCard vessel={vessel} cruises={cruises} podeEditar={canEditCruisePlan} />
 
                     {/* TELEMETRIA (dados futuros — sensores ainda não integrados) */}
                     <div className="rounded-xl bg-[#0b203c]/90 border border-slate-800 p-6 shadow-lg backdrop-blur-md">

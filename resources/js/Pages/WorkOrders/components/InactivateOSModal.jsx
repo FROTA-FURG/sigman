@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { router } from '@inertiajs/react';
 import BrDateInput from '@/Components/BrDateInput';
+import ResultadoReprogramacao from './ResultadoReprogramacao';
 
 // Espelha App\Services\PeriodicityInterval no backend -- só pra mostrar a
 // data prévia antes de confirmar. Quem decide de verdade é o servidor.
@@ -34,8 +35,9 @@ const formatBr = (date) => {
     return d.toLocaleDateString('pt-BR');
 };
 
-export default function InactivateOSModal({ isOpen, onClose, os }) {
+export default function InactivateOSModal({ isOpen, onClose, os, onAbrirOs }) {
     const [modo, setModo] = useState('periodicidade');
+    const [resultado, setResultado] = useState(null); // depois de salvar: qual OS nasceu
     const [novaData, setNovaData] = useState('');
     const [motivo, setMotivo] = useState('');
     const [processing, setProcessing] = useState(false);
@@ -46,6 +48,7 @@ export default function InactivateOSModal({ isOpen, onClose, os }) {
             setModo(podeConformePeriodicidade ? 'periodicidade' : 'nova_data');
             setNovaData('');
             setMotivo('');
+            setResultado(null);
         }
     }, [isOpen, os?.id]);
 
@@ -70,7 +73,11 @@ export default function InactivateOSModal({ isOpen, onClose, os }) {
         }, {
             preserveScroll: true,
             onFinish: () => setProcessing(false),
-            onSuccess: () => onClose(),
+            // Em vez de fechar, mostra qual OS foi gerada (e oferece abrir).
+            onSuccess: (pagina) => {
+                const r = pagina.props.flash?.reprogramacao;
+                r ? setResultado(r) : onClose();
+            },
         });
     };
 
@@ -83,6 +90,9 @@ export default function InactivateOSModal({ isOpen, onClose, os }) {
                     <h3 className="text-lg font-bold text-white">Inativar Ordem de Serviço</h3>
                 </div>
 
+                {resultado ? (
+                    <ResultadoReprogramacao resultado={resultado} onFechar={onClose} onAbrirOs={onAbrirOs && ((id) => { onClose(); onAbrirOs(id); })} />
+                ) : (<>
                 <div className="px-6 py-6 text-slate-300">
                     <p className="mb-1 font-mono text-sm text-slate-400">
                         OS: <span className="font-bold text-white">{os.os_number}</span>
@@ -182,6 +192,7 @@ export default function InactivateOSModal({ isOpen, onClose, os }) {
                         {processing ? 'Inativando...' : 'Confirmar Inativação'}
                     </button>
                 </div>
+                </>)}
             </div>
         </div>
     );

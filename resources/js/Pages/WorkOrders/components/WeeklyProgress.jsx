@@ -9,7 +9,8 @@ export default function WeeklyProgress({
     filtros = FILTROS_VAZIOS,
     weekStart,
     weekEnd,
-    currentUser
+    currentUser,
+    onVerHistorico,
 }) {
     // Mesma lista da tabela; o "Necessário" conta só o que ainda falta fazer.
     const filteredWorkOrders = useMemo(
@@ -99,6 +100,7 @@ export default function WeeklyProgress({
                     weekStart={weekStart}
                     weekEnd={weekEnd}
                     currentUser={currentUser}
+                    onVerHistorico={onVerHistorico}
                 />
             </div>
         </div>

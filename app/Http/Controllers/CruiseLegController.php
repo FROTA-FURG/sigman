@@ -2,14 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Cruise;
 use App\Models\CruiseLeg;
 use App\Models\User;
 use App\Models\Vessel;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Validator;
 
 /**
- * CRUD das etapas do plano de cruzeiro (tela de detalhes da embarcação).
+ * CRUD das etapas de um cruzeiro (tela de detalhes da embarcação).
  * A leitura vem junto da página (VesselController::show); aqui só escrita.
  */
 class CruiseLegController extends Controller
@@ -22,26 +24,35 @@ class CruiseLegController extends Controller
         return in_array($user?->role->name ?? null, self::EDITORES, true);
     }
 
-    public function store(Request $request, Vessel $vessel)
+    public function store(Request $request, Cruise $cruise)
     {
         $this->autorizar($request);
-        $dados = $this->validar($request, $vessel);
+        $dados = $this->validar($request, $cruise->vessel, $cruise);
 
-        $etapa = $vessel->cruiseLegs()->create([
+        $etapa = $cruise->legs()->create([
             ...$dados,
+            'vessel_id' => $cruise->vessel_id,
             'created_by' => $request->user()->id,
             'updated_by' => $request->user()->id,
         ]);
 
-        return back()->with('success', "{$this->nome($etapa)} cadastrada.");
+        return back()->with('success', "{$this->nome($etapa)} cadastrada em {$cruise->name}.");
     }
 
+    /** A etapa também pode mudar de cruzeiro (da mesma embarcação) pelo campo cruise_id. */
     public function update(Request $request, CruiseLeg $cruiseLeg)
     {
         $this->autorizar($request);
-        $dados = $this->validar($request, $cruiseLeg->vessel, $cruiseLeg);
+        $destino = $cruiseLeg->cruise;
+        if ($request->filled('cruise_id') && $request->input('cruise_id') !== $cruiseLeg->cruise_id) {
+            $destino = Cruise::where('vessel_id', $cruiseLeg->vessel_id)->find($request->input('cruise_id'));
+            if (! $destino) {
+                throw ValidationException::withMessages(['cruise_id' => 'Escolha um cruzeiro desta embarcação.']);
+            }
+        }
 
-        $cruiseLeg->update([...$dados, 'updated_by' => $request->user()->id]);
+        $dados = $this->validar($request, $cruiseLeg->vessel, $destino, $cruiseLeg);
+        $cruiseLeg->update([...$dados, 'cruise_id' => $destino->id, 'updated_by' => $request->user()->id]);
 
         return back()->with('success', "{$this->nome($cruiseLeg)} atualizada.");
     }
@@ -71,9 +82,9 @@ class CruiseLegController extends Controller
      * Além do formato, duas regras de negócio:
      *  - a embarcação não está em dois cruzeiros ao mesmo tempo: etapas não
      *    se sobrepõem (encostar é permitido -- desembarca e embarca no mesmo dia);
-     *  - o nº da etapa não se repete no mesmo ano.
+     *  - o nº da etapa não se repete dentro do mesmo cruzeiro.
      */
-    private function validar(Request $request, Vessel $vessel, ?CruiseLeg $atual = null): array
+    private function validar(Request $request, Vessel $vessel, Cruise $cruise, ?CruiseLeg $atual = null): array
     {
         $dados = $request->validate([
             'leg_number' => 'required|integer|min:1|max:999',
@@ -83,15 +94,17 @@ class CruiseLegController extends Controller
             'embark_port' => 'required|string|max:255',
             'disembark_port' => 'required|string|max:255',
             'notes' => 'nullable|string|max:2000',
+            'cruise_id' => 'nullable|string', // só na edição: mover a etapa de cruzeiro
         ], [
             'ends_at.after_or_equal' => 'O fim não pode ser antes do início.',
         ]);
 
+        unset($dados['cruise_id']);
         foreach (['area', 'embark_port', 'disembark_port', 'notes'] as $campo) {
             $dados[$campo] = isset($dados[$campo]) ? (trim($dados[$campo]) ?: null) : null;
         }
 
-        validator($dados)->after(function (Validator $v) use ($dados, $vessel, $atual) {
+        validator($dados)->after(function (Validator $v) use ($dados, $vessel, $cruise, $atual) {
             $outras = CruiseLeg::where('vessel_id', $vessel->id)
                 ->when($atual, fn ($q) => $q->whereKeyNot($atual->id));
 
@@ -109,13 +122,12 @@ class CruiseLegController extends Controller
                 ));
             }
 
-            $ano = substr($dados['starts_at'], 0, 4);
-            $repetida = (clone $outras)
+            $repetida = CruiseLeg::where('cruise_id', $cruise->id)
+                ->when($atual, fn ($q) => $q->whereKeyNot($atual->id))
                 ->where('leg_number', $dados['leg_number'])
-                ->whereYear('starts_at', $ano)
                 ->exists();
             if ($repetida) {
-                $v->errors()->add('leg_number', sprintf('Já existe uma Etapa %02d em %s.', $dados['leg_number'], $ano));
+                $v->errors()->add('leg_number', sprintf('Já existe uma Etapa %02d em %s.', $dados['leg_number'], $cruise->name));
             }
         })->validate();
 

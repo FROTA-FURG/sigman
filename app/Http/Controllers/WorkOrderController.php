@@ -8,6 +8,7 @@ use App\Models\Equipment;
 use App\Models\ThirdParty;
 use App\Models\WorkOrder;
 use App\Models\WorkOrderEvent;
+use App\Support\WorkOrderAccess;
 use App\Services\WorkOrderDispatchNotifier;
 use App\Services\WorkOrderService;
 use Illuminate\Http\Request;
@@ -40,11 +41,34 @@ class WorkOrderController extends Controller
 
         return Inertia::render('WorkOrders/Index', [
             'workOrders' => $workOrders,
+            // Só para o Calendário: o estagiário vê as OS (data, tipo, status) das
+            // outras embarcações, sem o resto -- ver osOutrasEmbarcacoes().
+            'osOutrasEmbarcacoes' => $this->osOutrasEmbarcacoes($request->user()),
             'equipments' => $equipments,
             'users' => $users,
             'thirdParties' => $thirdParties,
             'cruisePlans' => CruiseLeg::periodosPorEmbarcacao(),
         ]);
+    }
+
+    /**
+     * Calendário da frota para o estagiário: ele só recebe as OS da própria
+     * embarcação por inteiro (workOrders), mas pode ver no calendário o que está
+     * marcado nas outras -- versão enxuta (sem atividades, observações, horas
+     * nem histórico) e sem poder abrir a OS.
+     */
+    private function osOutrasEmbarcacoes(?User $user): array
+    {
+        if (WorkOrderAccess::cargo($user) !== 'intern' || $user->seesWholeFleet()) {
+            return [];
+        }
+
+        return WorkOrder::query()
+            ->when($user->vessel_id, fn ($q) => $q->whereHas('equipment', fn ($e) => $e->where('vessel_id', '!=', $user->vessel_id)))
+            ->with(['equipment:id,vessel_id,tag_number,tag_antigo,name', 'equipment.vessel:id,tag,name'])
+            ->get(['id', 'os_number', 'equipment_id', 'description', 'maintenance_type', 'priority', 'status', 'periodicity',
+                'in_52_week_plan', 'is_docking', 'is_extra_activity', 'is_inactive', 'created_at', 'completed_at'])
+            ->all();
     }
 
     public function store(Request $request)
@@ -124,6 +148,7 @@ class WorkOrderController extends Controller
 
         return Inertia::render('WorkOrders/Show', [
             'workOrder' => $workOrder,
+            'podeAnexarImagens' => WorkOrderAccess::podeAnexarImagens($request->user(), $workOrder),
             'equipments' => Equipment::with('vessel')->orderBy('name')->get(),
             // EditWorkOrderModal lê terceiros das props da página (não é
             // parâmetro do componente) -- precisa estar aqui pra funcionar
@@ -199,7 +224,7 @@ class WorkOrderController extends Controller
             WorkOrderEvent::registrar($os, 'status', ['de' => $statusAntes, 'para' => $validatedData['status']]);
         }
 
-        return redirect()->back()->with('success', 'Work Order updated successfully.');
+        return redirect()->back()->with('success', 'Alterações da OS salvas.');
     }
 
     public function destroy(Request $request, string $id)
@@ -212,7 +237,7 @@ class WorkOrderController extends Controller
         $this->workOrderService->deleteWorkOrder($id);
 
         return redirect()->route('work-orders.index')
-            ->with('success', 'Work Order deleted successfully.');
+            ->with('success', 'OS excluída.');
     }
 
     /**
@@ -263,13 +288,7 @@ class WorkOrderController extends Controller
      */
     private function canEdit(?User $user, ?string $vesselId): bool
     {
-        $roleName = $user?->role->name ?? null;
-
-        if (in_array($roleName, ['dev', 'coordinator', 'engineer'], true)) {
-            return true;
-        }
-
-        return $roleName === 'intern' && $vesselId !== null && $user->coversVessel($vesselId);
+        return WorkOrderAccess::canEdit($user, $vesselId);
     }
 
     /**
@@ -318,17 +337,13 @@ class WorkOrderController extends Controller
 
     private function ehGestao(?User $user): bool
     {
-        return in_array($user?->role->name ?? null, ['dev', 'coordinator', 'engineer'], true);
+        return WorkOrderAccess::ehGestao($user);
     }
 
     /** Abrir a OS: gestão em qualquer uma; os demais, só da embarcação que acompanham. */
     private function canView(?User $user, ?string $vesselId): bool
     {
-        if (in_array($user?->role->name ?? null, ['dev', 'coordinator', 'engineer'], true)) {
-            return true;
-        }
-
-        return $user !== null && $vesselId !== null && $user->coversVessel($vesselId);
+        return WorkOrderAccess::canView($user, $vesselId);
     }
 
     public function getAllWorkOrders()
@@ -465,7 +480,17 @@ class WorkOrderController extends Controller
             $mensagem = "OS {$resultado['antiga']->os_number} inativada, sem reprogramação.";
         }
 
-        return back()->with('success', $mensagem);
+        // O modal mostra qual OS nasceu e oferece abrir (ver ResultadoReprogramacao.jsx).
+        return back()->with('success', $mensagem)->with('reprogramacao', [
+            'antiga' => ['id' => $resultado['antiga']->id, 'os_number' => $resultado['antiga']->os_number],
+            'nova' => $resultado['nova'] ? [
+                'id' => $resultado['nova']->id,
+                'os_number' => $resultado['nova']->os_number,
+                'data' => $resultado['nova']->created_at->format('d/m/Y'),
+                'status' => $resultado['nova']->status,
+            ] : null,
+            'reancoradas' => $resultado['reancoradas'],
+        ]);
     }
 
     public function updateStatus(Request $request, $id)

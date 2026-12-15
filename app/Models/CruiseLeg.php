@@ -6,8 +6,8 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Etapa do plano de cruzeiro de uma embarcação (período em que ela está
- * fora, indisponível pra manutenção).
+ * Etapa de um cruzeiro da embarcação (período em que ela está fora,
+ * indisponível pra manutenção). Pertence a um Cruise.
  */
 class CruiseLeg extends Model
 {
@@ -15,6 +15,7 @@ class CruiseLeg extends Model
 
     protected $fillable = [
         'vessel_id',
+        'cruise_id',
         'leg_number',
         'area',
         'starts_at',
@@ -35,6 +36,11 @@ class CruiseLeg extends Model
     public function vessel()
     {
         return $this->belongsTo(Vessel::class);
+    }
+
+    public function cruise()
+    {
+        return $this->belongsTo(Cruise::class);
     }
 
     public function creator()
@@ -62,7 +68,7 @@ class CruiseLeg extends Model
     public static function periodosPorEmbarcacao(?string $vesselId = null): array
     {
         return static::query()
-            ->with('vessel:id,tag')
+            ->with(['vessel:id,tag', 'cruise:id,name'])
             ->when($vesselId, fn ($q) => $q->where('vessel_id', $vesselId))
             ->orderBy('starts_at')
             ->get()
@@ -70,7 +76,7 @@ class CruiseLeg extends Model
             ->map(fn ($etapas) => $etapas->map(fn (self $etapa) => [
                 'inicio' => $etapa->starts_at->format('Y-m-d'),
                 'fim' => $etapa->ends_at->format('Y-m-d'),
-                'descricao' => $etapa->rotulo(),
+                'descricao' => ($etapa->cruise ? "{$etapa->cruise->name} · " : '').$etapa->rotulo(),
             ])->values()->all())
             ->all();
     }
